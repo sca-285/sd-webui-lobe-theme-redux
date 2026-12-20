@@ -8,6 +8,7 @@ import {
   Clock,
   Cog,
   FastForward,
+  Pause,
   History,
   Layers,
   LayoutPanelTop,
@@ -25,6 +26,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { genNavList, getNavButtons } from '@/features/Header/genNavList';
+import { togglePause } from '@/features/Tools/pauseButton';
 import {
   $,
   appendToPrompt,
@@ -228,6 +230,7 @@ const CommandPalette = memo<{ onClose: () => void; open: boolean }>(({ open, onC
     const actions: Command[] = [
       { group: 'action', icon: Play, id: 'generate', keywords: 'run start', run: () => clickGenerate(), title: p('generate') },
       { group: 'action', icon: Square, id: 'interrupt', keywords: 'stop cancel', run: () => clickInterrupt(), title: p('interrupt') },
+      { group: 'action', icon: Pause, id: 'pause', keywords: 'continue resume hold', run: () => togglePause(), title: p('pause') },
       { group: 'action', icon: FastForward, id: 'skip', keywords: 'next', run: () => clickSkip(), title: p('skip') },
       { group: 'action', icon: History, id: 'history', run: () => bus.emit('open:history'), title: p('openHistory') },
       { group: 'action', icon: Bookmark, id: 'presets', run: () => bus.emit('open:presets'), title: p('openPresets') },

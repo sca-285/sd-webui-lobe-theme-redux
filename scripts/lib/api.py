@@ -11,7 +11,7 @@ from scripts.lib.prompt import LobePrompt
 from scripts.lib.locale import LobeLocale
 from scripts.lib.lobe_log import LobeLog
 from scripts.lib.store import LobeStore
-from scripts.lib import choices, loras, system
+from scripts.lib import choices, loras, pause, system
 
 ASSETS_FOLDER = (Path(__file__).parent.parent.parent / "assets").resolve()
 # not every Python registers these, and browsers want the right type for fonts
@@ -145,9 +145,25 @@ class LobeApi:
                 from modules import shared
                 s = shared.state
                 return {"step": int(getattr(s, "sampling_step", 0) or 0), "steps": int(getattr(s, "sampling_steps", 0) or 0),
-                        "job_no": int(getattr(s, "job_no", 0) or 0), "job_count": int(getattr(s, "job_count", 0) or 0)}
+                        "job_no": int(getattr(s, "job_no", 0) or 0), "job_count": int(getattr(s, "job_count", 0) or 0),
+                        "paused": pause.is_paused()}
             except Exception:
                 return {"step": 0, "steps": 0, "job_no": 0, "job_count": 0}
+
+        # pause / continue the running generation (scripts/lib/pause.py)
+        @app.get("/lobe/pause")
+        def lobe_pause_get():
+            return pause.status()
+
+        @app.post("/lobe/pause")
+        async def lobe_pause_set(request: Request):
+            try:
+                body = await request.json()
+            except Exception:
+                body = {}
+            want = bool(body.get("paused", not pause.is_paused())) if isinstance(body, dict) else not pause.is_paused()
+            ok = pause.pause() if want else (pause.resume() or True)
+            return {**pause.status(), "ok": bool(ok)}
 
         @app.get("/lobe/system")
         def lobe_system():

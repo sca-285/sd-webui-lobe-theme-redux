@@ -21,6 +21,8 @@ interface FontDef {
   /** CSS family name, undefined = the theme's default stack. */
   family?: string;
   label: string;
+  /** false: no Vietnamese glyphs, so diacritics fall back to another font */
+  vietnamese?: boolean;
 }
 
 const EMOJI = '"Segoe UI Emoji","Segoe UI Symbol","Apple Color Emoji","Noto Color Emoji"';
@@ -35,6 +37,26 @@ const FONT_LIST: [string, FontDef][] = [
   ['geist', { dir: 'geist', family: "'Geist Variable'", label: 'Geist' }],
   ['manrope', { dir: 'manrope', family: "'Manrope Variable'", label: 'Manrope' }],
   ['beVietnam', { dir: 'be-vietnam-pro', family: "'Be Vietnam Pro'", label: 'Be Vietnam Pro' }],
+  ['plusJakarta', { dir: 'plus-jakarta-sans', family: "'Plus Jakarta Sans Variable'", label: 'Plus Jakarta Sans' }],
+  ['nunito', { dir: 'nunito', family: "'Nunito Variable'", label: 'Nunito' }],
+  ['lexend', { dir: 'lexend', family: "'Lexend Variable'", label: 'Lexend' }],
+  ['montserrat', { dir: 'montserrat', family: "'Montserrat Variable'", label: 'Montserrat' }],
+  ['openSans', { dir: 'open-sans', family: "'Open Sans Variable'", label: 'Open Sans' }],
+  ['roboto', { dir: 'roboto', family: "'Roboto Variable'", label: 'Roboto' }],
+  ['notoSans', { dir: 'noto-sans', family: "'Noto Sans Variable'", label: 'Noto Sans' }],
+  ['sourceSans', { dir: 'source-sans-3', family: "'Source Sans 3 Variable'", label: 'Source Sans 3' }],
+  ['workSans', { dir: 'work-sans', family: "'Work Sans Variable'", label: 'Work Sans' }],
+  ['publicSans', { dir: 'public-sans', family: "'Public Sans Variable'", label: 'Public Sans' }],
+  ['mulish', { dir: 'mulish', family: "'Mulish Variable'", label: 'Mulish' }],
+  ['quicksand', { dir: 'quicksand', family: "'Quicksand Variable'", label: 'Quicksand' }],
+  ['raleway', { dir: 'raleway', family: "'Raleway Variable'", label: 'Raleway' }],
+  ['spaceGrotesk', { dir: 'space-grotesk', family: "'Space Grotesk Variable'", label: 'Space Grotesk' }],
+  ['onest', { dir: 'onest', family: "'Onest Variable'", label: 'Onest' }],
+  ['dmSans', { dir: 'dm-sans', family: "'DM Sans Variable'", label: 'DM Sans', vietnamese: false }],
+  ['figtree', { dir: 'figtree', family: "'Figtree Variable'", label: 'Figtree', vietnamese: false }],
+  ['outfit', { dir: 'outfit', family: "'Outfit Variable'", label: 'Outfit', vietnamese: false }],
+  ['sora', { dir: 'sora', family: "'Sora Variable'", label: 'Sora', vietnamese: false }],
+  ['rubik', { dir: 'rubik', family: "'Rubik Variable'", label: 'Rubik', vietnamese: false }],
   ['system', { family: SYSTEM, label: 'System' }],
 ];
 
@@ -48,6 +70,20 @@ const MONO_FONT_LIST: [string, FontDef][] = [
 export const FONTS: Record<string, FontDef> = Object.fromEntries(FONT_LIST);
 export const MONO_FONTS: Record<string, FontDef> = Object.fromEntries(MONO_FONT_LIST);
 export const fontOptions = (mono: boolean) => (mono ? MONO_FONT_LIST : FONT_LIST);
+
+/** Loads every bundled font's stylesheet, so the font menu can show each in its own face. */
+export const loadAllFonts = () => {
+  for (const [, f] of [...FONT_LIST, ...MONO_FONT_LIST]) {
+    if (!f.dir) continue;
+    const href = `/lobe/assets/fonts/${f.dir}/css/index.css`;
+    if (document.querySelector(`link[data-lobe-font="${href}"]`)) continue;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.dataset.lobeFont = href;
+    document.head.append(link);
+  }
+};
 
 const RADIUS: Record<CornerStyle, Record<string, number>> = {
   round: { borderRadius: 10, borderRadiusLG: 16, borderRadiusSM: 8, borderRadiusXS: 6 },

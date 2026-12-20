@@ -92,6 +92,13 @@ export default (token: Theme) => css`
         }
       }
 
+      /* Tools > Pause button, between Interrupt and Skip (features/Tools/pauseButton.ts);
+         opaque, since Generate stays underneath */
+      &.lobe-pause-button {
+        color: ${token.colorText} !important;
+        background: ${token.colorBgElevated} !important;
+      }
+
       &[id$='_skip'] {
         min-width: 0;
         background: ${token.colorBorderSecondary} !important;

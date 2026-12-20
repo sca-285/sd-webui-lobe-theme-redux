@@ -126,7 +126,8 @@
       "progressBar": "Progress bar",
       "resultFrame": "Result frame",
       "motion": "UI animations",
-      "layoutPreset": "Layout preset"
+      "layoutPreset": "Layout preset",
+      "backdrop": "Background art"
     },
     "hideFooter": {
       "desc": "Hide the theme footer and only display the default footer of stable diffusion webui",
@@ -272,7 +273,7 @@
       "title": "Surfaces"
     },
     "fontFamily": {
-      "desc": "Interface font. All are bundled, so they work offline; Be Vietnam Pro is drawn for Vietnamese",
+      "desc": "Interface font. All are bundled (SIL Open Font License), so they work offline. Be Vietnam Pro is drawn for Vietnamese; those marked Latin have no Vietnamese letters",
       "title": "Font"
     },
     "fontMono": {
@@ -619,6 +620,38 @@
     "resultSticky": {
       "title": "Keep the result in view",
       "desc": "Classic: the result column stays on screen while you scroll the settings, as the WebUI does. Off: it scrolls away with the page"
+    },
+    "pauseButton": {
+      "title": "Pause button",
+      "desc": "Pause / Continue between Interrupt and Skip while an image is made. The sampler waits between two steps and goes on from the same step; the model stays in VRAM meanwhile"
+    },
+    "backdropArt": {
+      "glow": "Glow",
+      "mesh": "Mesh",
+      "dots": "Dots",
+      "grid": "Grid",
+      "waves": "Waves",
+      "bulbs": "Glow bulbs",
+      "abstract": "Abstract",
+      "topo": "Contours",
+      "none": "None",
+      "title": "Background art",
+      "desc": "A quiet picture behind the whole interface (not the start-up splash). Glow is the theme's usual soft light at the top; the rest fill the page and drift slowly. Panels stay readable; with Glass surfaces it shows through them"
+    },
+    "backdropPalette": {
+      "title": "Art colours",
+      "desc": "Theme: your primary colour and second accent (a grey primary gets violet and cyan). Spectrum: the calm rainbow. Grey: no colour",
+      "theme": "Theme",
+      "spectrum": "Spectrum",
+      "mono": "Grey"
+    },
+    "backdropStrength": {
+      "title": "Art strength",
+      "desc": "How much the art shows"
+    },
+    "backdropMotion": {
+      "title": "Art moves",
+      "desc": "Slow drift. Stays still with UI animations off, Reduce animation, or the system's reduced motion"
     }
   },
   "share": "Share",
@@ -754,7 +787,8 @@
       "addLora": "Add to prompt",
       "applyPreset": "Apply preset",
       "reuse": "Reuse parameters",
-      "openSetting": "Open setting"
+      "openSetting": "Open setting",
+      "pause": "Pause / continue generation"
     },
     "history": {
       "title": "Generation history",
@@ -844,6 +878,12 @@
       "prompt": "Prompt",
       "parameters": "Parameters",
       "extensions": "Extensions"
+    },
+    "pause": {
+      "pause": "Pause",
+      "continue": "Continue",
+      "paused": "Paused",
+      "title": "Pause the sampler after this step, or continue from it"
     }
   },
   "statusBar": {

@@ -37,6 +37,7 @@ const SettingForm = memo(() => {
         ['enableChaoticSeeds', 'chaoticSeeds'],
         ['promptSections', 'promptSections'],
         ['enableTabProgress', 'tabProgress'],
+        ['pauseButton', 'pauseButton'],
         ['enableImageInfo', 'imageInfo'],
         ['localAssets', 'localAssets'],
       ].map(([name, key]) => ({

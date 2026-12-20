@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { type WebuiSetting, selectors, useAppStore } from '@/store';
 
+import BackdropArtPicker from './BackdropArtPicker';
 import { SettingItemGroup } from './types';
 import ValueSlider from './ValueSlider';
 
@@ -27,9 +28,53 @@ const SettingForm = memo(() => {
   const noBar = raw.progressBarStyle === 'classic';
   const noFrame = raw.resultFrameStyle === 'off';
   const still = raw.motionLevel === 'off';
+  const plainBackdrop = raw.backdropArt === 'none' || (raw.backdropArt || 'glow') === 'glow';
 
   const groups: SettingItemGroup[] = useMemo(
     () => [
+      {
+        children: [
+          {
+            children: <BackdropArtPicker palette={raw.backdropPalette} strength={raw.backdropStrength} />,
+            desc: t('setting.backdropArt.desc'),
+            label: t('setting.backdropArt.title'),
+            name: 'backdropArt',
+          },
+          {
+            children: (
+              <Segmented
+                options={(['theme', 'spectrum', 'mono'] as const).map((value) => ({
+                  label: t(`setting.backdropPalette.${value}` as any) as string,
+                  value,
+                }))}
+              />
+            ),
+            desc: t('setting.backdropPalette.desc'),
+            divider: false,
+            hidden: plainBackdrop,
+            label: t('setting.backdropPalette.title'),
+            name: 'backdropPalette',
+          },
+          {
+            children: <ValueSlider max={100} min={10} step={5} unit={'%'} />,
+            desc: t('setting.backdropStrength.desc'),
+            divider: false,
+            hidden: plainBackdrop,
+            label: t('setting.backdropStrength.title'),
+            name: 'backdropStrength',
+          },
+          {
+            children: <Switch />,
+            desc: t('setting.backdropMotion.desc'),
+            divider: false,
+            hidden: plainBackdrop,
+            label: t('setting.backdropMotion.title'),
+            name: 'backdropMotion',
+            valuePropName: 'checked',
+          },
+        ],
+        title: t('setting.group.backdrop'),
+      },
       {
         children: [
           {
@@ -178,7 +223,7 @@ const SettingForm = memo(() => {
         title: t('setting.group.motion'),
       },
     ],
-    [noBar, noFrame, still],
+    [noBar, noFrame, still, plainBackdrop, raw.backdropPalette, raw.backdropStrength],
   );
 
   return (

@@ -6,6 +6,10 @@ import type { I18n } from '@/types';
 
 export interface WebuiSetting {
   accordionMode: 'free' | 'single';
+  backdropArt: 'glow' | 'mesh' | 'dots' | 'grid' | 'waves' | 'bulbs' | 'abstract' | 'topo' | 'none';
+  backdropMotion: boolean;
+  backdropPalette: 'theme' | 'spectrum' | 'mono';
+  backdropStrength: number;
   /** mono: neutral greys; tinted: surfaces take the primary's hue; duotone: a second accent; aurora: tinted with a glow of both */
   colorMode: 'mono' | 'tinted' | 'duotone' | 'aurora' | 'spectrum';
   confirmPageUnload: boolean;
@@ -65,6 +69,7 @@ export interface WebuiSetting {
   notifyError: boolean;
   notifyToast: boolean;
   notifyWhen: 'always' | 'hidden';
+  pauseButton: boolean;
   primaryColor: PrimaryColor | undefined;
   progressBarHeight: number;
   progressBarLabel: boolean;
@@ -128,6 +133,10 @@ export type WebuiSettingKeys = keyof WebuiSetting;
 
 export const DEFAULT_SETTING: WebuiSetting = {
   accordionMode: 'free',
+  backdropArt: 'glow',
+  backdropMotion: true,
+  backdropPalette: 'theme',
+  backdropStrength: 60,
   colorMode: 'mono',
   confirmPageUnload: false,
   cornerStyle: 'soft',
@@ -181,6 +190,7 @@ export const DEFAULT_SETTING: WebuiSetting = {
   notifyError: true,
   notifyToast: true,
   notifyWhen: 'hidden',
+  pauseButton: true,
   primaryColor: undefined,
   progressBarHeight: 26,
   progressBarLabel: true,

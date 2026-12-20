@@ -10,6 +10,7 @@ import '@/locales/config';
 import ImageInfo from '@/modules/ImageInfo/page';
 import PromptHighlight from '@/modules/PromptHighlight/page';
 import replaceIcon from '@/scripts/replaceIcon';
+import Backdrop from '@/features/Backdrop';
 import { selectors, useAppStore } from '@/store';
 import GlobalStyle from '@/styles';
 
@@ -71,7 +72,11 @@ const Index = memo(() => {
       )}
       <LayoutMain>
         {studio && <NavRail />}
-        {<div className={setting.liteAnimation ? styles.backgroundLite : styles.background} />}
+        {(setting.backdropArt || 'glow') === 'glow' ? (
+          <div className={setting.liteAnimation ? styles.backgroundLite : styles.background} />
+        ) : (
+          <Backdrop setting={setting} />
+        )}
         {setting.sidebarSwap ? extraNetworkSidebar : quickSettingSidebar}
         <Content className={cx(!setting.enableSidebar && styles.quicksettings)} />
         <PromptFormator />

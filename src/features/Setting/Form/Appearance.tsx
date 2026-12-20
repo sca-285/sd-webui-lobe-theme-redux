@@ -7,7 +7,7 @@ import { Flexbox } from 'react-layout-kit';
 
 import { Logo } from '@/components';
 import { type WebuiSetting, selectors, useAppStore } from '@/store';
-import { fontOptions } from '@/styles/appearance';
+import { fontOptions, loadAllFonts } from '@/styles/appearance';
 
 import { isHexColor } from '@/styles/colorScale';
 
@@ -259,8 +259,15 @@ const SettingForm = memo(() => {
         {
           children: (
             <Select
+              listHeight={360}
+              onDropdownVisibleChange={(open) => open && loadAllFonts()}
               options={fontOptions(false).map(([value, f]) => ({
-                label: <span style={{ fontFamily: f.family }}>{f.label}</span>,
+                label: (
+                  <span style={{ fontFamily: f.family }}>
+                    {f.label}
+                    {f.vietnamese === false && <span style={{ fontSize: 11, opacity: 0.5 }}> · Latin</span>}
+                  </span>
+                ),
                 value,
               }))}
               style={{ minWidth: 200 }}

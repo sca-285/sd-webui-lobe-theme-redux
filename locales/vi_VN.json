@@ -126,7 +126,8 @@
       "progressBar": "Thanh tiến trình",
       "resultFrame": "Khung kết quả",
       "motion": "Hiệu ứng chuyển động",
-      "layoutPreset": "Bố cục"
+      "layoutPreset": "Bố cục",
+      "backdrop": "Hình nền chìm"
     },
     "hideFooter": {
       "desc": "Ẩn chân trang của theme, chỉ giữ chân trang mặc định của WebUI",
@@ -272,7 +273,7 @@
       "title": "Bề mặt"
     },
     "fontFamily": {
-      "desc": "Phông giao diện. Tất cả đều có sẵn nên dùng được khi không có mạng; Be Vietnam Pro được thiết kế cho tiếng Việt",
+      "desc": "Phông giao diện. Tất cả đều có sẵn (giấy phép SIL Open Font License) nên dùng được khi không có mạng. Be Vietnam Pro được thiết kế cho tiếng Việt; phông ghi Latin không có chữ tiếng Việt",
       "title": "Phông chữ"
     },
     "fontMono": {
@@ -619,6 +620,38 @@
     "resultSticky": {
       "title": "Giữ kết quả trong tầm nhìn",
       "desc": "Classic: cột kết quả đứng yên trên màn hình khi cuộn phần cài đặt, như WebUI mặc định. Tắt: nó cuộn đi cùng trang"
+    },
+    "pauseButton": {
+      "title": "Nút tạm dừng",
+      "desc": "Nút Tạm dừng / Tiếp tục giữa Interrupt và Skip khi đang tạo ảnh. Sampler chờ giữa hai bước rồi chạy tiếp từ đúng bước đó; trong lúc chờ, model vẫn nằm trong VRAM"
+    },
+    "backdropArt": {
+      "glow": "Quầng sáng",
+      "mesh": "Loang màu",
+      "dots": "Chấm bi",
+      "grid": "Lưới",
+      "waves": "Sóng",
+      "bulbs": "Bóng đèn sáng",
+      "abstract": "Trừu tượng",
+      "topo": "Đường đồng mức",
+      "none": "Không",
+      "title": "Hình nền chìm",
+      "desc": "Một hình nền nhẹ phía sau toàn bộ giao diện (không phải splash lúc khởi động). Quầng sáng là ánh sáng mờ quen thuộc ở phía trên; các kiểu còn lại phủ cả trang và trôi chậm. Các panel vẫn dễ đọc; với bề mặt Glass thì hình nền lộ qua panel"
+    },
+    "backdropPalette": {
+      "title": "Màu hình nền",
+      "desc": "Theme: màu chính và màu nhấn thứ hai của bạn (màu chính xám thì dùng tím và xanh cyan). Spectrum: cầu vồng dịu. Xám: không màu",
+      "theme": "Theme",
+      "spectrum": "Spectrum",
+      "mono": "Xám"
+    },
+    "backdropStrength": {
+      "title": "Độ đậm",
+      "desc": "Hình nền hiện rõ đến đâu"
+    },
+    "backdropMotion": {
+      "title": "Chuyển động",
+      "desc": "Trôi chậm. Đứng yên khi tắt hiệu ứng UI, bật Giảm hiệu ứng, hoặc hệ thống đặt giảm chuyển động"
     }
   },
   "share": "Chia sẻ",
@@ -754,7 +787,8 @@
       "addLora": "Thêm vào prompt",
       "applyPreset": "Áp dụng preset",
       "reuse": "Dùng lại thông số",
-      "openSetting": "Mở cài đặt"
+      "openSetting": "Mở cài đặt",
+      "pause": "Tạm dừng / tiếp tục tạo ảnh"
     },
     "history": {
       "title": "Lịch sử tạo ảnh",
@@ -844,6 +878,12 @@
       "prompt": "Prompt",
       "parameters": "Thông số",
       "extensions": "Tiện ích"
+    },
+    "pause": {
+      "pause": "Tạm dừng",
+      "continue": "Tiếp tục",
+      "paused": "Đang tạm dừng",
+      "title": "Tạm dừng sampler sau bước này, hoặc chạy tiếp từ đó"
     }
   },
   "statusBar": {

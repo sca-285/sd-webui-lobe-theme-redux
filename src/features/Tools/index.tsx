@@ -23,6 +23,7 @@ import { startGenerationCapture } from './generation';
 import { installProgressHook } from './hook';
 import { startImageButtons } from './imageButtons';
 import { startLoraTools } from './loraTools';
+import { startPauseButton } from './pauseButton';
 import { startPromptSections } from './promptSections';
 import { startSizeTools } from './sizeTools';
 import { startStudioLayout } from './studioLayout';
@@ -69,6 +70,16 @@ const Tools = memo(() => {
     setting.resultFrameSpeed,
     setting.motionLevel,
   ]);
+
+  useEffect(() => {
+    if (!setting.pauseButton) return;
+    return startPauseButton({
+      continue: t('tools.pause.continue'),
+      pause: t('tools.pause.pause'),
+      paused: t('tools.pause.paused'),
+      title: t('tools.pause.title'),
+    });
+  }, [setting.pauseButton, i18n.language]);
 
   useEffect(() => {
     if (!setting.extraNetworkFolderTree) return;

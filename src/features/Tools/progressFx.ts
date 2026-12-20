@@ -129,7 +129,10 @@ const updateLabel = (job: Job) => {
     left.textContent = job.steps ? `Step ${job.step}/${job.steps}${batch}` : '';
     // Segmented: one block per sampling step (at most 60, so blocks stay visible)
     if (job.steps) div.style.setProperty('--lobe-seg', `${100 / Math.min(60, job.steps)}%`);
-    right.textContent = `${Math.round(job.progress * 100)}% · ETA ${fmt(job.progress > 0 ? job.eta : undefined)}`;
+    const percent = `${Math.round(job.progress * 100)}%`;
+    right.textContent = document.body.classList.contains('lobe-paused') ?
+      `${percent} · ${document.body.dataset.lobePausedText || 'Paused'}` :
+      `${percent} · ETA ${fmt(job.progress > 0 ? job.eta : undefined)}`;
   }
 };
 
@@ -212,6 +215,8 @@ class Frame {
     document.body.classList.contains('lobe-motion-off');
 
   speed = 1;
+  /** animation time in ms, stopped while the job is paused */
+  clock = 0;
   finish = true;
 
   constructor(style: FrameStyle, opt: { finish?: boolean; intensity?: number; speed?: number } = {}) {
@@ -294,14 +299,17 @@ class Frame {
       this.raf = requestAnimationFrame(this.frame);
       return;
     }
+    // paused (Tools > Pause): the frame holds still and dims until the job goes on
+    const paused = document.body.classList.contains('lobe-paused');
+    if (!paused) this.clock += Math.min(100, now - this.last);
     this.last = now;
     const target = job.gallery?.isConnected ? job.gallery : null;
     if (target && this.place(target) && this.geo) {
       job.shown += ((job.done ? 1 : job.progress) - job.shown) * 0.08;
       const ctx = this.ctx;
       ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-      ctx.globalAlpha = job.done ? Math.max(0, 1 - (now - job.doneAt) / 1400) : 1;
-      const t = this.still ? 0 : now * this.speed;
+      ctx.globalAlpha = job.done ? Math.max(0, 1 - (now - job.doneAt) / 1400) : paused ? 0.45 : 1;
+      const t = this.still ? 0 : this.clock * this.speed;
       switch (this.style) {
       case 'glow': {
       this.drawGlow(job, t);

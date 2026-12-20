@@ -27,7 +27,7 @@ English · [简体中文](./README.zh-CN.md) · [Changelog](./CHANGELOG.md) · [
 
 > \[!NOTE]
 >
-> Redux runs on Stable Diffusion WebUI Forge and Forge Classic (Neo) on Gradio 4, on reForge and Neo's `gradio6` branch on Gradio 6, and on older reForge (Gradio 3.41). Plain AUTOMATIC1111 is not tested. Latest: **v1.10**, see the [changelog](./CHANGELOG.md).
+> Redux runs on Stable Diffusion WebUI Forge and Forge Classic (Neo) on Gradio 4, on reForge and Neo's `gradio6` branch on Gradio 6, and on older reForge (Gradio 3.41). Plain AUTOMATIC1111 is not tested. Latest: **v1.11**, see the [changelog](./CHANGELOG.md).
 
 <div align="center">
 
@@ -219,6 +219,7 @@ All of it lives in **Theme Settings → Effects**.
 
 - **Progress bar**: **Aurora**, a flowing gradient with a glowing head; **Spectrum**, the same in calm rainbow hues; **Segmented**, one block per sampling step; **Slim**, a thin line with the numbers above it; or **Classic**. Each is labelled with the step, the batch position, the percent and the ETA (the label can be turned off), and the height goes from 4 to 40 px.
 - **Result frame**, around the image while it generates: **Glow edge** lights up as progress grows, **Rainbow** turns the whole spectrum round the image, **Pulse** sends a ring out on every step, **Ambient** glows in the live preview's colours, **Scan** sweeps a line down the image, **Orbit** sends glowing motes round the border. Or **Off**. Strength, speed and the finish ripple are adjustable.
+- **Pause / Continue**, between Interrupt and Skip: the sampler waits between two steps and goes on from the same one, so the image is unchanged. Interrupt and Skip still work while paused, and the ETA leaves the pause out. The model stays in VRAM meanwhile.
 - The browser tab shows a progress ring, and a ✓ when a generation finishes while you are elsewhere. Notifications and sounds are under [Alerts and sound](#alerts-and-sound).
 
 Everything follows your primary colour and holds still when the system asks for reduced motion.
@@ -228,6 +229,10 @@ Everything follows your primary colour and holds still when the system asks for 
 <img width="420" alt="Progress bars: Aurora, Spectrum, Segmented, Slim" src="./docs/redux/progress-bars.webp"> <img width="380" alt="Rainbow result frame with the Spectrum bar" src="./docs/redux/frame-rainbow.webp">
 
 <p align="center"><sub>Aurora · Spectrum · Segmented · Slim, and the Rainbow frame</sub></p>
+
+**Background art**, in the same tab: a quiet picture behind the whole interface (not the splash): **Glow**, **Mesh**, **Dots**, **Grid**, **Waves**, **Glow bulbs**, **Abstract**, **Contours** or **None**, in the theme's colours, the calm spectrum or grey, with a strength slider and a slow drift you can stop.
+
+<img width="400" alt="Background art picker" src="./docs/redux/background-art-picker.webp">
 
 **UI animations**, in the same tab: **Full**, **Subtle** (the looping effects slow down and the small animations move less) or **Off** (nothing on the page moves, the WebUI and extensions included). The small animations are switches of their own: buttons and network cards **lift on hover**, buttons **give under a click**, accordions **slide open**, tabs **fade or slide** in.
 
@@ -248,7 +253,7 @@ Everything follows your primary colour and holds still when the system asks for 
 - **Density**: Compact, Balanced or Comfortable.
 - **Surfaces**: Flat, Glass (frosted header and sidebars) or Elevated (cards with soft shadows); **Fine-tune surfaces** sets opacity, blur, border, shadow and contrast yourself.
 - **Type**: font size, weight and line height; **icon stroke** for the SVG icons.
-- **Fonts**: HarmonyOS Sans, Inter, Geist, Manrope, Be Vietnam Pro; Hack, Geist Mono or JetBrains Mono for code and prompts. All ship with the theme, so they work offline.
+- **Fonts**: HarmonyOS Sans, Inter, Geist, Manrope, Be Vietnam Pro and twenty more sans-serifs (Plus Jakarta Sans, Nunito, Lexend, Montserrat, Open Sans, Roboto, Noto Sans, Source Sans 3, Work Sans, Public Sans, Mulish, Quicksand, Raleway, Space Grotesk, Onest, DM Sans, Figtree, Outfit, Sora and Rubik); Hack, Geist Mono or JetBrains Mono for code and prompts. All ship with the theme, so they work offline.
 - **Logo**: LobeHub, Kitchen, a spark mark, a wordmark, your own image or emoji, or none; its size and spacing, with a live preview.
 - **Progress bar** and **Result frame**, above.
 
@@ -775,7 +780,7 @@ Under **Width** and **Height**, in txt2img and img2img:
 - **Corners**: Sharp, Soft (the default) or Round, for buttons, fields, panels and cards.
 - **Density**: Comfortable or Compact. Compact tightens tabs, accordions, fields and spacing so more fits on screen.
 - **Surfaces**: Flat, Glass (frosted, translucent header and sidebars) or Elevated (cards with soft shadows).
-- **Font** and **Monospace font**: HarmonyOS Sans, Inter, Geist, Manrope, Be Vietnam Pro or the system font; Hack, Geist Mono, JetBrains Mono or the system mono font. All ship with the theme (SIL Open Font License), so they work offline.
+- **Font** and **Monospace font**: HarmonyOS Sans, Inter, Geist, Manrope, Be Vietnam Pro, Plus Jakarta Sans, Nunito, Lexend, Montserrat, Open Sans, Roboto, Noto Sans, Source Sans 3, Work Sans, Public Sans, Mulish, Quicksand, Raleway, Space Grotesk, Onest, DM Sans, Figtree, Outfit, Sora and Rubik, or the system font (the menu shows each in its own face; the few without Vietnamese letters are marked Latin); Hack, Geist Mono, JetBrains Mono or the system mono font. All ship with the theme (SIL Open Font License), so they work offline.
 - **Logo**: LobeHub, Kitchen, a spark mark or a wordmark in the primary colour, your own image or emoji, or none.
 
 <div align="right">
@@ -1052,7 +1057,7 @@ Every bit counts and your one-time donation sparkles in our galaxy of support! Y
 - stable-diffusion-webui：<https://github.com/AUTOMATIC1111/stable-diffusion-webui>
 - gradio-theme-gallery: <https://huggingface.co/spaces/gradio/theme-gallery>
 - cozy-nest: <https://github.com/Nevysha/Cozy-Nest>
-- Fonts bundled in `assets/fonts`: HarmonyOS Sans (Copyright 2021 Huawei Device Co., Ltd., HarmonyOS Sans Fonts License Agreement) and Hack (MIT / Bitstream Vera License); Inter, Geist, Geist Mono, Manrope, Be Vietnam Pro and JetBrains Mono (SIL Open Font License 1.1, via Fontsource; latin, latin-ext, vietnamese and cyrillic subsets). Each folder contains its license.
+- Fonts bundled in `assets/fonts`: HarmonyOS Sans (Copyright 2021 Huawei Device Co., Ltd., HarmonyOS Sans Fonts License Agreement) and Hack (MIT / Bitstream Vera License); Inter, Geist, Geist Mono, Manrope, Be Vietnam Pro, JetBrains Mono, Plus Jakarta Sans, Nunito, Lexend, Montserrat, Open Sans, Roboto, Noto Sans, Source Sans 3, Work Sans, Public Sans, Mulish, Quicksand, Raleway, Space Grotesk, Onest, DM Sans, Figtree, Outfit, Sora and Rubik (SIL Open Font License 1.1, via Fontsource; latin, latin-ext, vietnamese and cyrillic subsets where the font has them). Each folder contains its license.
 - System monitor: GPU readings through NVIDIA's [nvidia-ml-py](https://pypi.org/project/nvidia-ml-py/) (BSD); the idea follows [ComfyUI-Crystools](https://github.com/crystian/ComfyUI-Crystools).
 - Thanks also to Claude, for help building this version.
 - _before `1.0.0` version_
@@ -1080,7 +1085,7 @@ This project is [AGPL3](./LICENSE) licensed.
 
 [back-to-top]: https://img.shields.io/badge/-BACK_TO_TOP-151515?style=flat-square
 [redux-version-link]: ./CHANGELOG.md
-[redux-version-shield]: https://img.shields.io/badge/redux-v1.10-369eff?labelColor=black&style=flat-square
+[redux-version-shield]: https://img.shields.io/badge/redux-v1.11-369eff?labelColor=black&style=flat-square
 [bun-link]: https://bun.sh
 [bun-shield]: https://img.shields.io/badge/-speedup%20with%20bun-black?logo=bun&style=for-the-badge
 [codespaces-link]: https://codespaces.new/sca-285/sd-webui-lobe-theme-redux

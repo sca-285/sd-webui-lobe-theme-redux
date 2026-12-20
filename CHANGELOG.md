@@ -6,6 +6,7 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 
 | Version | What it brought |
 | :-- | :-- |
+| [v1.11](#ltr-v111--pause-background-art-and-fonts) | Pause / Continue a running generation; background art behind the interface; twenty more fonts |
 | [v1.10](#ltr-v110--effects-and-layout-options) | An Effects tab: Spectrum, Segmented and Slim progress bars, a Rainbow result frame with strength and speed, UI animation levels; column width and gap for the layouts |
 | [v1.9](#ltr-v19--colour-modes-and-fine-tuning) | Palettes, colour modes, a second accent, Balanced density, fine-tuned surfaces, type and logo settings, start-up splash, alerts with sound, a status bar |
 | [v1.8.1](#ltr-v181--gradio-6-fixes) | Gradio 6 colours, icons and layout on reForge; Forge Neo's Settings page |
@@ -19,6 +20,14 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 | [v1.1](#ltr-v11--aspect-ratios-and-image-buttons) | Aspect ratios and suggested settings, image buttons under Generate |
 | [v1.0](#ltr-v10--redux-begins) | Forge, Neo and reForge; tab bar, command palette, history, presets, LoRA tools, offline assets |
 | [Lobe Theme](#lobe-theme-original) | The original changelog, up to 3.5.4 |
+
+### LTR v1.11 · Pause, background art and fonts
+
+#### ✨ Features
+
+- **Pause / Continue**, between Interrupt and Skip while txt2img or img2img runs (Theme Settings → Tools → Pause button, on by default; also in the command palette). The sampler waits between two steps and goes on from the same step with the same latent, so the image is the one it would have been. Works on Forge, Forge Neo and reForge, its native samplers included: the theme holds the step counter the WebUI writes every step, nothing else is patched. Interrupt and Skip still work while paused; a new job, the end of a job, Interrupt and Skip all clear the pause, and the paused time is left out of the ETA. The progress label says Paused and the result frame holds still. The model stays in VRAM while paused.
+- **Background art** (Theme Settings → Effects): a quiet picture behind the whole interface, not the start-up splash. Glow (the usual soft light at the top), Mesh (large blurred blobs wandering), Dots, Grid, Waves (layered sine waves drifting along the bottom), Glow bulbs (floating lights with a bright core), Abstract (circles, rings, stripes, a blob, a zigzag) and Contours (topographic lines), or None. Colours from the theme (a grey primary gets violet and cyan), the calm spectrum or grey; a strength slider; a slow drift that stops with UI animations off, Reduce animation or the system's reduced motion. Picked from cards that show the real art.
+- **Twenty more fonts**, all sans-serif and SIL Open Font License, bundled so they work offline: Plus Jakarta Sans, Nunito, Lexend, Montserrat, Open Sans, Roboto, Noto Sans, Source Sans 3, Work Sans, Public Sans, Mulish, Quicksand, Raleway, Space Grotesk, Onest, DM Sans, Figtree, Outfit, Sora and Rubik. The font menu shows each in its own face; DM Sans, Figtree, Outfit, Sora and Rubik have no Vietnamese letters and are marked Latin.
 
 ### LTR v1.10 · Effects and layout options
 

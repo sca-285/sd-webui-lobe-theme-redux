@@ -55,6 +55,10 @@ def init_lobe(_: Any, app: FastAPI, **kwargs):
     api = LobeApi(config, package, prompt, locale)
     api.create_api_route(app)
 
+    # Pause / continue: the state hook goes in now, so a pause takes at the next step
+    from scripts.lib import pause
+    pause.install()
+
 
 
 script_callbacks.on_app_started(init_lobe)
