@@ -104,7 +104,7 @@ export const PALETTES: Palette[] = [
   },
   {
     card: ['#150f15', '#241a24', '#f6e3f0'],
-    colorMode: 'duotone',
+    colorMode: 'spectrum',
     name: 'candy',
     neutralColor: 'rose',
     primaryColor: '#f472b6',
@@ -112,7 +112,7 @@ export const PALETTES: Palette[] = [
   },
   {
     card: ['#0c1413', '#152321', '#dcefeb'],
-    colorMode: 'aurora',
+    colorMode: 'spectrum',
     name: 'tropical',
     neutralColor: 'ocean',
     primaryColor: '#ff7a59',
@@ -120,7 +120,7 @@ export const PALETTES: Palette[] = [
   },
   {
     card: ['#11130c', '#1c2015', '#eaf0da'],
-    colorMode: 'duotone',
+    colorMode: 'spectrum',
     name: 'citrus',
     neutralColor: 'forest',
     primaryColor: '#a3e635',
@@ -128,7 +128,7 @@ export const PALETTES: Palette[] = [
   },
   {
     card: ['#0f0b17', '#1b1428', '#efe2fa'],
-    colorMode: 'aurora',
+    colorMode: 'spectrum',
     name: 'synthwave',
     neutralColor: 'plum',
     primaryColor: '#e040fb',
@@ -138,6 +138,21 @@ export const PALETTES: Palette[] = [
 
 /** The hues of Spectrum: one lightness and chroma, so no colour shouts. */
 export const SPECTRUM = ['#f07a8a', '#f5a65b', '#e3cf5b', '#7fd18b', '#5ec8e5', '#8b9cf7', '#c08af0'];
+
+/**
+ * The hue sets of the Spectrum colour mode, one per playful palette: seven
+ * colours of about one lightness, so they sit together like the rainbow does.
+ * They colour Generate, the tabs, the header line, sliders, checkboxes and chips.
+ */
+export const SPECTRUM_SETS: Record<string, string[]> = {
+  candy: ['#f9a8d4', '#f0abfc', '#d8b4fe', '#c4b5fd', '#a5b4fc', '#99f6e4', '#fbcfe8'],
+  citrus: ['#fb923c', '#fdba74', '#facc15', '#fde047', '#bef264', '#a3e635', '#86efac'],
+  rainbow: SPECTRUM,
+  synthwave: ['#ff6ec7', '#f472b6', '#e879f9', '#c084fc', '#a78bfa', '#818cf8', '#67e8f9'],
+  tropical: ['#ff7a59', '#ffa45c', '#ffd166', '#7ee081', '#2dd4bf', '#38bdf8', '#ff8fab'],
+};
+
+export const spectrumHues = (set?: string) => SPECTRUM_SETS[set || 'rainbow'] || SPECTRUM;
 
 const useStyles = createStyles(({ css, token }) => ({
   active: css`
@@ -200,7 +215,9 @@ const isActive = (p: Palette, s: Partial<WebuiSetting>) =>
   p.colorMode === s.colorMode &&
   (p.primaryColor || undefined) === (s.primaryColor || undefined) &&
   (p.neutralColor || undefined) === (s.neutralColor || undefined) &&
-  (p.colorMode === 'mono' || p.colorMode === 'tinted' || p.colorMode === 'spectrum' || (p.secondaryColor || undefined) === (s.secondaryColor || undefined));
+  (p.colorMode === 'spectrum' ?
+    (s.spectrumSet || 'rainbow') === p.name :
+    p.colorMode === 'mono' || p.colorMode === 'tinted' || (p.secondaryColor || undefined) === (s.secondaryColor || undefined));
 
 /** A tiny page: header line, a panel with a slider and a Generate button. */
 const Mock = memo<{ palette: Palette }>(({ palette }) => {
@@ -209,12 +226,13 @@ const Mock = memo<{ palette: Palette }>(({ palette }) => {
   const a = palette.primaryColor || text;
   const spectrum = palette.colorMode === 'spectrum';
   const b = palette.colorMode === 'duotone' || palette.colorMode === 'aurora' ? palette.secondaryColor || a : a;
-  const rainbow = `linear-gradient(110deg, ${SPECTRUM.join(', ')})`;
+  const hues = spectrumHues(palette.name);
+  const rainbow = `linear-gradient(110deg, ${hues.join(', ')})`;
   const glow =
     palette.colorMode === 'aurora'
       ? `radial-gradient(60% 80% at 0% 0%, ${a}55, transparent), radial-gradient(60% 80% at 100% 100%, ${b}55, transparent), `
       : spectrum
-        ? `radial-gradient(50% 70% at 0% 0%, ${SPECTRUM[0]}40, transparent), radial-gradient(50% 70% at 100% 0%, ${SPECTRUM[4]}40, transparent), radial-gradient(60% 70% at 50% 110%, ${SPECTRUM[2]}33, transparent), `
+        ? `radial-gradient(50% 70% at 0% 0%, ${hues[0]}40, transparent), radial-gradient(50% 70% at 100% 0%, ${hues[4]}40, transparent), radial-gradient(60% 70% at 50% 110%, ${hues[2]}33, transparent), `
         : '';
   return (
     <div className={styles.mock} style={{ background: `${glow}${page}` }}>

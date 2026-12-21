@@ -6,6 +6,8 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 
 | Version | What it brought |
 | :-- | :-- |
+| [v1.13](#ltr-v113--lab-and-two-new-layouts) | The Lab: A/B compare, a VRAM guess before Generate, denoising timelapse (GIF / WebM), a variant queue; Canvas and Portrait layouts |
+| [v1.12](#ltr-v112--machine-status-and-playful-spectrum) | Machine status in one place (sidebar, bottom bar or floating pill) with the RAM/VRAM buttons on the bar; playful palettes colour buttons like Rainbow; dropdowns fixed |
 | [v1.11](#ltr-v111--pause-background-art-and-fonts) | Pause / Continue a running generation; background art behind the interface; twenty more fonts |
 | [v1.10](#ltr-v110--effects-and-layout-options) | An Effects tab: Spectrum, Segmented and Slim progress bars, a Rainbow result frame with strength and speed, UI animation levels; column width and gap for the layouts |
 | [v1.9](#ltr-v19--colour-modes-and-fine-tuning) | Palettes, colour modes, a second accent, Balanced density, fine-tuned surfaces, type and logo settings, start-up splash, alerts with sound, a status bar |
@@ -20,6 +22,32 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 | [v1.1](#ltr-v11--aspect-ratios-and-image-buttons) | Aspect ratios and suggested settings, image buttons under Generate |
 | [v1.0](#ltr-v10--redux-begins) | Forge, Neo and reForge; tab bar, command palette, history, presets, LoRA tools, offline assets |
 | [Lobe Theme](#lobe-theme-original) | The original changelog, up to 3.5.4 |
+
+### LTR v1.13 · Lab and two new layouts
+
+#### ✨ Features
+
+- **Canvas layout** (Theme Settings → Layout): the result fills the middle of the window; the prompt and negative prompt sit side by side in a composer bar along the bottom with Generate beside them; the parameters are a drawer on the left that folds away to a thin strip (the button at its top).
+- **Portrait layout**: one column for a screen on its side or half a window: prompt and Generate on top, the result under them, Parameters / Extensions below; the page scrolls.
+- **The Lab** (Theme Settings → Tools → Lab, each part can be turned off), a row under Generate:
+  - **VRAM guess**: before you press Generate, how much VRAM the next job is likely to need against what is free now (size, batch, hires, model family; a checkpoint not loaded yet adds its weights), green, amber or red, with what would fit (batch size, hires scale, a tiled VAE when the VAE decode is the peak). Generate gets a red edge when it will likely run out. A rough guess; needs a CUDA GPU.
+  - **A/B compare**: any two results of this session or of the history over each other with a slider, or side by side; the parameters that differ, and the prompt and negative words added or gone.
+  - **Timelapse**: the live previews each job sent while it ran, played back from noise to the final image at 2 to 30 fps, and saved as an animated GIF or a WebM video, made in the browser. Needs the WebUI's live previews (Settings → Live previews).
+  - **Variant queue**: vary up to three things of the current settings (seeds, random or counting up; CFG; steps; sampler; schedule type; denoising; a LoRA's weight; words added to the prompt), every combination becomes a job, run one after another by setting the inputs and pressing Generate. Stop after the current job or at once; when it ends every value it touched goes back, and it tells you (toast, sound, system notification).
+  - A/B, Timelapse and Queue are also in the command palette.
+
+### LTR v1.12 · Machine status and playful spectrum
+
+#### ✨ Features
+
+- **Machine status, one choice** (Theme Settings → Alerts → Machine status → Show it in): Off, Sidebar (the System card), Bottom (a bar along the page) or Floating (a pill). The System card and the status bar no longer show twice. The old System monitor switch and status bar settings carry over.
+- **Memory Keeper on the bar**: with the bar or the pill, Free RAM, Free VRAM, Free VRAM+RAM and the VRAM mode (High, Normal, Low) sit on it, and a memory button opens the full Memory Keeper (what holds the VRAM and RAM, one thing at a time, keep 🔒) in a popover. The result of a click shows on the bar for a few seconds. The Memory keeper switch moved next to it.
+- **Playful palettes in spectrum**: Candy, Tropical, Citrus and Synthwave now colour Generate, the active chips, sliders, checkboxes, segmented choices and accordion marks with their own hue set, the way Rainbow does.
+- **Rainbow everywhere**: slider thumbs, ticked checkboxes, the size chips, the selected item of segmented controls and radios, and the accordion marks take the spectrum instead of the plain primary.
+
+#### 🐛 Fixes
+
+- Dropdown lists hid under accordions or opened far from their box after changing theme settings: a glass panel's backdrop blur trapped the list. Panels holding an open list drop the blur.
 
 ### LTR v1.11 · Pause, background art and fonts
 

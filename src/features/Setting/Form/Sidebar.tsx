@@ -65,22 +65,6 @@ const SettingForm = memo(() => {
           label: t('setting.quickSettingSidebar.defaultWidth.title'),
           name: 'sidebarWidth',
         },
-        {
-          children: <Switch />,
-          desc: t('setting.systemMonitor.desc'),
-          hidden: !rawSetting.enableSidebar,
-          label: t('setting.systemMonitor.title'),
-          name: 'enableSystemMonitor',
-          valuePropName: 'checked',
-        },
-        {
-          children: <Switch />,
-          desc: t('setting.memoryKeeper.desc'),
-          hidden: !rawSetting.enableSidebar,
-          label: t('setting.memoryKeeper.title'),
-          name: 'enableMemoryKeeper',
-          valuePropName: 'checked',
-        },
       ],
 
       title: t('setting.group.quickSettingSidebar'),

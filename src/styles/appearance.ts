@@ -479,6 +479,57 @@ export default () => css`
       }
     }
 
+    /* the accents that were the primary alone: in the hues too */
+    --lobe-rainbow-d: linear-gradient(
+      135deg,
+      var(--lobe-r1),
+      var(--lobe-r3),
+      var(--lobe-r5),
+      var(--lobe-r7)
+    );
+
+    input[type='range'] {
+      &::-webkit-slider-thumb {
+        background: var(--lobe-rainbow-d) !important;
+        border-color: transparent !important;
+      }
+
+      &::-moz-range-thumb {
+        background: var(--lobe-rainbow-d) !important;
+        border-color: transparent !important;
+      }
+    }
+
+    input[type='checkbox']:checked {
+      background-image: var(--checkbox-check), var(--lobe-rainbow-d) !important;
+      border-color: transparent !important;
+    }
+
+    .lobe-size-chip.active,
+    .lobe-size-family {
+      color: #15131c !important;
+      background: var(--lobe-rainbow) !important;
+      border-color: transparent !important;
+    }
+
+    /* accordion markers: a little drop of the hues */
+    .label-wrap > span:not(.icon)::before {
+      background: var(--lobe-rainbow-d) !important;
+    }
+
+    /* the selected item of the theme's segmented controls and Gradio's radio pills */
+    .ant-segmented-item-selected {
+      color: #15131c !important;
+      background: var(--lobe-rainbow) !important;
+    }
+
+    .gradio-radio label.selected,
+    [data-testid='radio-label'].selected {
+      color: #15131c !important;
+      background: var(--lobe-rainbow) !important;
+      border-color: transparent !important;
+    }
+
     /* every tab gets its own hue */
     .tab-nav button.selected,
     .tab-wrapper button.selected {
@@ -507,6 +558,26 @@ export default () => css`
       background: color-mix(in srgb, var(--background-fill-secondary) 82%, transparent) !important;
       backdrop-filter: blur(12px);
     }
+  }
+
+  /* An open dropdown list is position: fixed, placed by Gradio from the input's
+     place on screen. A blurred ancestor (backdrop-filter) becomes its containing
+     block and its stacking context: the list lands far from the input, under the
+     next accordion. While a list is open, its panels drop the blur. */
+  body
+    :is(
+      .gradio-accordion,
+      .input-accordion,
+      .gradio-group,
+      .gradio-box,
+      .block,
+      #txt2img_results,
+      #img2img_results,
+      .draggable-panel,
+      .draggable-panel-container,
+      .layout-header
+    ):has(ul.options, div.options > ul.option-list) {
+    backdrop-filter: none !important;
   }
 
   /* room for the status bar along the bottom */

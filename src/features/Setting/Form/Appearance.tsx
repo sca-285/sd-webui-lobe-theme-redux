@@ -83,6 +83,7 @@ const SettingForm = memo(() => {
   const [secondaryColor, setSecondaryColor] = useState<PrimaryColor | undefined>(
     setting.secondaryColor || undefined,
   );
+  const [spectrumSet, setSpectrumSet] = useState<string>(setting.spectrumSet || 'rainbow');
 
   const { t } = useTranslation();
   const [form] = AntForm.useForm();
@@ -92,6 +93,7 @@ const SettingForm = memo(() => {
       setPrimaryColor(p.primaryColor as PrimaryColor | undefined);
       setNeutralColor(p.neutralColor as NeutralColor | undefined);
       setSecondaryColor(p.secondaryColor as PrimaryColor | undefined);
+      if (p.colorMode === 'spectrum') setSpectrumSet(p.name);
       form.setFieldsValue({ colorMode: p.colorMode });
       setRawSetting((s) => ({ ...s, colorMode: p.colorMode }));
     },
@@ -100,10 +102,10 @@ const SettingForm = memo(() => {
 
   const onFinish = useCallback(
     (value: WebuiSetting) => {
-      onSetSetting({ ...value, neutralColor, primaryColor, secondaryColor });
+      onSetSetting({ ...value, neutralColor, primaryColor, secondaryColor, spectrumSet });
       location.reload();
     },
-    [primaryColor, neutralColor, secondaryColor],
+    [primaryColor, neutralColor, secondaryColor, spectrumSet],
   );
 
   const theme: SettingItemGroup = useMemo(
@@ -119,7 +121,7 @@ const SettingForm = memo(() => {
           children: (
             <PalettePicker
               onPick={onPickPalette}
-              value={{ colorMode: rawSetting.colorMode, neutralColor, primaryColor, secondaryColor }}
+              value={{ colorMode: rawSetting.colorMode, neutralColor, primaryColor, secondaryColor, spectrumSet }}
             />
           ),
           desc: t('setting.palette.desc'),

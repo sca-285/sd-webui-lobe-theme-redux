@@ -16,6 +16,7 @@ import { useIsDarkMode } from '@/hooks/useIsDarkMode';
 import { selectors, useAppStore } from '@/store';
 import { appearanceClasses, appearanceFontUrls, appearanceToken, appearanceVars } from '@/styles/appearance';
 import { motionClasses, motionVars } from '@/styles/motion';
+import { spectrumHues } from '@/features/Setting/Form/PalettePicker';
 import { kitchenNeutral, kitchenPrimary } from '@/styles/kitchenColors';
 
 const GlobalLayout = memo<DivProps>(({ children }) => {
@@ -47,6 +48,7 @@ const GlobalLayout = memo<DivProps>(({ children }) => {
     setting.density,
     setting.surfaceStyle,
     setting.colorMode,
+    setting.spectrumSet,
     setting.surfaceCustom,
     setting.motionLevel,
     setting.motionHoverLift,
@@ -60,7 +62,7 @@ const GlobalLayout = memo<DivProps>(({ children }) => {
   useEffect(() => {
     const vars = { ...appearanceVars(setting), ...motionVars(setting) };
     for (const name of [...document.body.style].filter((n) => n.startsWith('--lobe-'))) {
-      if (!(name in vars) && !/^--lobe-(primary|secondary)$/.test(name)) document.body.style.removeProperty(name);
+      if (!(name in vars) && !/^--lobe-(primary|secondary|r\d)$/.test(name)) document.body.style.removeProperty(name);
     }
     for (const [name, value] of Object.entries(vars)) document.body.style.setProperty(name, value);
   }, [
@@ -149,6 +151,12 @@ const GlobalLayout = memo<DivProps>(({ children }) => {
     }
     document.body.style.setProperty('--lobe-primary', primary);
     document.body.style.setProperty('--lobe-secondary', secondary);
+    // Spectrum: the chosen palette's seven hues (the CSS holds the rainbow as default)
+    const hues = mode === 'spectrum' ? spectrumHues(setting.spectrumSet) : undefined;
+    for (let i = 0; i < 7; i++) {
+      if (hues) document.body.style.setProperty(`--lobe-r${i + 1}`, hues[i]);
+      else document.body.style.removeProperty(`--lobe-r${i + 1}`);
+    }
 
     // Appearance tokens here reach antd-style (createStyles, the Gradio
     // variables); the ConfigProvider below reaches antd's own components.

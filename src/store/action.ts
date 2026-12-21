@@ -69,6 +69,14 @@ export const createSettings: StateCreator<Store, [['zustand/devtools', never]], 
 
     const setting = { ...DEFAULT_SETTING, ...themeSetting };
 
+    // v1.12: the System card switch and the status bar (on/off + position) became one choice
+    if (themeSetting.machineStatus === undefined) {
+      setting.machineStatus = themeSetting.statusBar
+        ? themeSetting.statusBarPosition === 'floating' ? 'floating' : 'bottom'
+        : themeSetting.enableSystemMonitor === false ? 'off' : 'sidebar';
+    }
+    for (const key of ['enableSystemMonitor', 'statusBar', 'statusBarPosition']) delete (setting as any)[key];
+
     // Only write back when something changed (a new default, or a setting
     // recovered from localStorage), not on every page load.
     if (!webuiSetting || Object.keys(setting).some((key) => (webuiSetting as any)[key] !== (setting as any)[key])) {

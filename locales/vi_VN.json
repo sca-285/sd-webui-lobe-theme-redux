@@ -122,12 +122,13 @@
       "splash": "Màn hình khởi động",
       "alerts": "Thông báo",
       "sound": "Âm báo",
-      "statusBar": "Thanh trạng thái",
+      "statusBar": "Trạng thái máy",
       "progressBar": "Thanh tiến trình",
       "resultFrame": "Khung kết quả",
       "motion": "Hiệu ứng chuyển động",
       "layoutPreset": "Bố cục",
-      "backdrop": "Hình nền chìm"
+      "backdrop": "Hình nền chìm",
+      "lab": "Lab"
     },
     "hideFooter": {
       "desc": "Ẩn chân trang của theme, chỉ giữ chân trang mặc định của WebUI",
@@ -296,7 +297,7 @@
     },
     "memoryKeeper": {
       "title": "Quản lý bộ nhớ",
-      "desc": "Dưới System: thứ gì đang chiếm VRAM và RAM, kèm nút giải phóng tất cả hoặc từng thứ một, trừ những gì bạn giữ lại"
+      "desc": "Thứ gì đang chiếm VRAM và RAM, kèm nút giải phóng (tất cả hoặc từng thứ một, trừ những gì bạn giữ lại) và chế độ VRAM: trong thẻ System, hoặc trên thanh trạng thái"
     },
     "progressBarStyle": {
       "aurora": "Aurora",
@@ -340,6 +341,14 @@
       "workbench": {
         "title": "Workbench",
         "desc": "Trên màn hình rộng (trên 1600 px): prompt, thông số và kết quả thành ba cột; ở img2img là ảnh đầu vào, prompt phía trên thông số, và kết quả. Cửa sổ hẹp hơn dùng Studio"
+      },
+      "canvas": {
+        "title": "Canvas",
+        "desc": "Ảnh kết quả chiếm giữa màn hình; prompt là thanh soạn ở đáy với Generate bên cạnh, tham số nằm trong ngăn bên trái gập lại được"
+      },
+      "portrait": {
+        "title": "Portrait",
+        "desc": "Một cột cho màn hình dọc hoặc nửa cửa sổ: prompt và Generate ở trên, ảnh kết quả ở giữa, tham số ở dưới"
       }
     },
     "palette": {
@@ -538,6 +547,14 @@
       "done": "Xong",
       "error": "Lỗi"
     },
+    "machineStatus": {
+      "title": "Hiện ở",
+      "desc": "Nơi hiện CPU, RAM, GPU, VRAM và nhiệt độ: thẻ System trong sidebar, thanh dọc đáy trang, hoặc viên nổi. Thanh và viên nổi cũng có nút xả RAM/VRAM",
+      "off": "Tắt",
+      "sidebar": "Sidebar",
+      "bottom": "Dưới đáy",
+      "floating": "Nổi"
+    },
     "statusBar": {
       "title": "Thanh trạng thái",
       "desc": "CPU, RAM, tải GPU, VRAM và nhiệt độ trong một cái liếc (tải GPU, nhiệt độ và công suất cần card NVIDIA)"
@@ -652,6 +669,24 @@
     "backdropMotion": {
       "title": "Chuyển động",
       "desc": "Trôi chậm. Đứng yên khi tắt hiệu ứng UI, bật Giảm hiệu ứng, hoặc hệ thống đặt giảm chuyển động"
+    },
+    "lab": {
+      "oom": {
+        "title": "Ước lượng VRAM",
+        "desc": "Dưới Generate: lượt tiếp theo có vừa VRAM còn trống không (kích thước, batch, hires, dòng model), kèm gợi ý cho vừa; nút Generate viền đỏ khi nhiều khả năng tràn. Cần GPU CUDA"
+      },
+      "compare": {
+        "title": "So sánh A/B",
+        "desc": "Hai ảnh chồng lên nhau với thanh trượt (hoặc cạnh nhau), và các thông số, từ trong prompt đã khác"
+      },
+      "timelapse": {
+        "title": "Timelapse",
+        "desc": "Giữ preview trực tiếp của mỗi lượt, phát lại và lưu GIF hoặc WebM (cần bật live preview của WebUI)"
+      },
+      "queue": {
+        "title": "Hàng đợi biến thể",
+        "desc": "Xếp hàng biến thể của cài đặt hiện tại (seed, CFG, steps, sampler, trọng số LoRA, thêm chữ vào prompt) và chạy lần lượt"
+      }
     }
   },
   "share": "Chia sẻ",
@@ -788,7 +823,10 @@
       "applyPreset": "Áp dụng preset",
       "reuse": "Dùng lại thông số",
       "openSetting": "Mở cài đặt",
-      "pause": "Tạm dừng / tiếp tục tạo ảnh"
+      "pause": "Tạm dừng / tiếp tục tạo ảnh",
+      "labCompare": "So sánh A/B",
+      "labTimelapse": "Timelapse",
+      "labQueue": "Hàng đợi biến thể"
     },
     "history": {
       "title": "Lịch sử tạo ảnh",
@@ -875,6 +913,7 @@
       "toggle": "Chia ô prompt: tách prompt tại BREAK thành các ô riêng"
     },
     "studio": {
+      "drawer": "Hiện hoặc ẩn phần tham số",
       "prompt": "Prompt",
       "parameters": "Thông số",
       "extensions": "Tiện ích"
@@ -892,6 +931,90 @@
     "disk": "Ổ đĩa",
     "free": "trống",
     "waiting": "Đang đọc…",
-    "noGpu": "Không thấy GPU"
+    "noGpu": "Không thấy GPU",
+    "memory": "Bộ nhớ",
+    "ram": "RAM",
+    "vram": "VRAM",
+    "all": "Tất cả",
+    "details": "Quản lý bộ nhớ: thứ gì đang chiếm VRAM và RAM"
+  },
+  "lab": {
+    "oom": {
+      "ok": "Đủ VRAM",
+      "warn": "Sát: gần chạm VRAM còn trống",
+      "danger": "Nhiều khả năng tràn VRAM",
+      "base": "Lượt",
+      "hires": "Hires",
+      "denoise": "khử nhiễu",
+      "weights": "Checkpoint chưa nạp: thêm ≈ {{gb}} GB trọng số",
+      "free": "Đang trống: {{free}} / {{total}} GB",
+      "rough": "Ước lượng thô từ kích thước, batch và dòng model; Forge vẫn có thể dời trọng số ra để nhường chỗ.",
+      "tipTiled": "Giải mã VAE là đỉnh: bật tiled VAE (hoặc Never OOM) sẽ đỡ",
+      "tipBatch": "Batch size {{n}} thì vừa",
+      "tipScale": "Hires ×{{scale}} thì vừa"
+    },
+    "compare": {
+      "tip": "So hai ảnh bằng thanh trượt và xem thông số nào đã đổi",
+      "title": "So sánh A/B",
+      "empty": "Tạo ít nhất hai ảnh (hoặc bật lịch sử) để so sánh",
+      "slider": "Thanh trượt",
+      "side": "Cạnh nhau",
+      "swap": "Đổi A và B",
+      "params": "Thông số khác nhau",
+      "prompt": "Prompt",
+      "negative": "Negative prompt",
+      "same": "Giống nhau"
+    },
+    "timelapse": {
+      "tip": "Phát lại preview của các lượt vừa chạy, từ nhiễu tới ảnh; lưu GIF hoặc WebM",
+      "button": "Timelapse",
+      "title": "Timelapse",
+      "empty": "Chưa bắt được preview nào",
+      "howto": "Timelapse được ghép từ preview trực tiếp của WebUI: bật Settings → Live previews → Show live previews (mỗi 1-2 bước cho timelapse mượt), rồi tạo ảnh.",
+      "frames": "{{n}} khung",
+      "speed": "Tốc độ"
+    },
+    "queue": {
+      "tip": "Xếp hàng các biến thể của cài đặt hiện tại và chạy khi bạn vắng mặt",
+      "button": "Hàng đợi",
+      "title": "Hàng đợi biến thể",
+      "build": "Biến thể của cài đặt hiện tại",
+      "hint": "Chọn tối đa ba thứ để thay đổi; mỗi tổ hợp thành một job. Mọi thứ khác giữ như trong tab, và khi xong hàng đợi trả các giá trị về như cũ.",
+      "fields": {
+        "seed": "Seed",
+        "cfg": "CFG scale",
+        "steps": "Steps",
+        "sampler": "Sampler",
+        "scheduler": "Schedule type",
+        "denoise": "Denoising",
+        "lora": "Trọng số LoRA",
+        "prompt": "Thêm vào prompt"
+      },
+      "seedRandom": "Ngẫu nhiên",
+      "seedNext": "Từ seed hiện tại, +1",
+      "noLora": "Prompt không có <lora:…>",
+      "pickLora": "LoRA trong prompt",
+      "promptPlaceholder": "red dress | blue dress | ...  (cách nhau bằng |)",
+      "valuesPlaceholder": "các giá trị, cách nhau bằng dấu phẩy",
+      "now": "hiện",
+      "addAxis": "Thay đổi thêm thứ khác",
+      "addJobs": "Thêm {{n}} job",
+      "list": "Hàng đợi",
+      "stopAfter": "Dừng sau job này",
+      "stopNow": "Dừng ngay",
+      "clear": "Xóa",
+      "run": "Chạy {{n}}",
+      "empty": "Chưa có gì trong hàng đợi",
+      "status": {
+        "waiting": "Chờ",
+        "running": "Đang chạy",
+        "done": "Xong",
+        "failed": "Lỗi",
+        "skipped": "Bỏ qua"
+      },
+      "stopped": "Đã dừng hàng đợi",
+      "finished": "Hàng đợi đã chạy xong",
+      "summary": "{{done}} xong, {{failed}} lỗi"
+    }
   }
 }

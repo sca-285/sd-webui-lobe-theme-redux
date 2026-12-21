@@ -32,6 +32,7 @@ import { startTabProgress } from './tabProgress';
 const StatusBar = lazy(() => import('./StatusBar'));
 const CommandPalette = lazy(() => import('./CommandPalette'));
 const HistoryDrawer = lazy(() => import('./HistoryDrawer'));
+const Lab = lazy(() => import('@/features/Lab'));
 
 const isPaletteShortcut = (event: KeyboardEvent) =>
   (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k';
@@ -89,8 +90,11 @@ const Tools = memo(() => {
   useEffect(() => {
     if (setting.layoutPreset === 'classic') return;
     return startStudioLayout({
+      canvas: setting.layoutPreset === 'canvas',
       mirror: setting.layoutPreset === 'studioMirror',
+      portrait: setting.layoutPreset === 'portrait',
       text: {
+        drawer: t('tools.studio.drawer'),
         extensions: t('tools.studio.extensions'),
         parameters: t('tools.studio.parameters'),
         prompt: t('tools.studio.prompt'),
@@ -128,10 +132,11 @@ const Tools = memo(() => {
     return startTabProgress({ color: theme.colorPrimary, doneColor: theme.colorSuccess });
   }, [setting.enableTabProgress]);
 
-  useEffect(() => {
-    if (!setting.enableHistory) return;
-    return startGenerationCapture({ history: true, notify: false, notifyTitle: '' });
-  }, [setting.enableHistory]);
+  // also feeds the Lab (A/B compare, timelapse, queue) with each job's result
+  useEffect(
+    () => startGenerationCapture({ history: setting.enableHistory, notify: false, notifyTitle: '' }),
+    [setting.enableHistory],
+  );
 
   const [toastApi, toastHolder] = notification.useNotification({ maxCount: 3, placement: 'bottomRight' });
 
@@ -278,12 +283,20 @@ const Tools = memo(() => {
   return (
     <>
       {toastHolder}
-      {setting.statusBar && (
+      {(setting.machineStatus === 'bottom' || setting.machineStatus === 'floating') && (
         <Suspense fallback={null}>
           <StatusBar
             items={setting.statusBarItems}
-            position={setting.statusBarPosition}
+            memory={setting.enableMemoryKeeper}
+            position={setting.machineStatus}
             warnTemp={setting.statusBarWarnTemp}
+          />
+        </Suspense>
+      )}
+      {(setting.labCompare || setting.labOom || setting.labQueue || setting.labTimelapse) && (
+        <Suspense fallback={null}>
+          <Lab
+            flags={{ compare: setting.labCompare, oom: setting.labOom, queue: setting.labQueue, timelapse: setting.labTimelapse }}
           />
         </Suspense>
       )}

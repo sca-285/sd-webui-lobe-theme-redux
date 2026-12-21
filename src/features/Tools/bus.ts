@@ -6,9 +6,12 @@
 import type { GenTab } from '@/scripts/webui';
 
 import type { HistoryEntry } from './api';
+import type { GenResult } from './results';
 
 export interface ProgressInfo {
   eta?: number;
+  /** the live preview the WebUI sent with this poll (a data: URL), if live previews are on */
+  preview?: string;
   progress: number;
   textinfo?: string;
 }
@@ -16,9 +19,12 @@ export interface ProgressInfo {
 export interface BusEvents {
   'gen:end': { id: string; tab: GenTab | string };
   'gen:progress': { id: string; info: ProgressInfo; tab: GenTab | string };
+  /** what a txt2img / img2img job produced, once the page shows it */
+  'gen:result': { id: string; result: GenResult };
   'gen:start': { gallery?: HTMLElement | null; id: string; tab: GenTab | string };
   'history:added': HistoryEntry;
   'open:history': undefined;
+  'open:lab': { tool: 'compare' | 'timelapse' | 'queue' };
   'open:palette': undefined;
   'open:presets': undefined;
   'open:settings': undefined;

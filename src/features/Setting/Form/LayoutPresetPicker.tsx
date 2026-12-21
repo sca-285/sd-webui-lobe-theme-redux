@@ -111,6 +111,33 @@ const Thumb = memo<{ preset: Preset }>(({ preset }) => {
       </svg>
     );
   }
+  if (preset === 'canvas') {
+    // the rail, the parameters drawer, the result large, the composer bar with Generate along the bottom
+    return (
+      <svg className={styles.svg} viewBox="0 0 152 96">
+        <rect fill={bg} height="96" width="152" />
+        <rect fill={block} height="88" rx="2" width="10" x="4" y="4" />
+        <rect fill={block} height="88" rx="2" width="26" x="18" y="4" />
+        <rect fill={result} height="64" rx="2" width="72" x="48" y="4" />
+        <rect fill={strong} height="20" opacity="0.8" rx="4" width="52" x="48" y="72" />
+        <rect fill={strong} height="20" rx="4" width="16" x="104" y="72" />
+        <rect fill={soft} height="88" rx="2" width="24" x="124" y="4" />
+      </svg>
+    );
+  }
+  if (preset === 'portrait') {
+    // one column: prompt and Generate, the result, the parameters
+    return (
+      <svg className={styles.svg} viewBox="0 0 152 96">
+        <rect fill={bg} height="96" width="152" />
+        <rect fill={block} height="88" rx="2" width="10" x="4" y="4" />
+        <rect fill={strong} height="14" opacity="0.8" rx="2" width="72" x="40" y="4" />
+        <rect fill={strong} height="6" rx="2" width="72" x="40" y="21" />
+        <rect fill={result} height="44" rx="2" width="72" x="40" y="30" />
+        <rect fill={block} height="16" rx="2" width="72" x="40" y="77" />
+      </svg>
+    );
+  }
   const mirror = preset === 'studioMirror';
   const left = mirror ? 70 : 20;
   const right = mirror ? 20 : 70;
@@ -133,7 +160,7 @@ interface LayoutPresetPickerProps {
   value?: Preset;
 }
 
-const PRESETS: Preset[] = ['classic', 'studio', 'studioMirror', 'workbench'];
+const PRESETS: Preset[] = ['classic', 'studio', 'studioMirror', 'workbench', 'canvas', 'portrait'];
 
 const LayoutPresetPicker = memo<LayoutPresetPickerProps>(({ value = 'classic', onChange }) => {
   const { styles, cx } = useStyles();

@@ -163,26 +163,26 @@ const SettingForm = memo(() => {
       {
         children: [
           {
-            children: <Switch />,
-            desc: t('setting.statusBar.desc'),
-            label: t('setting.statusBar.title'),
-            name: 'statusBar',
-            valuePropName: 'checked',
-          },
-          {
             children: (
               <Segmented
-                options={(['bottom', 'floating'] as const).map((value) => ({
-                  label: t(`setting.statusBarPosition.${value}` as any) as string,
+                options={(['off', 'sidebar', 'bottom', 'floating'] as const).map((value) => ({
+                  label: t(`setting.machineStatus.${value}` as any) as string,
                   value,
                 }))}
               />
             ),
-            desc: t('setting.statusBarPosition.desc'),
+            desc: t('setting.machineStatus.desc'),
+            label: t('setting.machineStatus.title'),
+            name: 'machineStatus',
+          },
+          {
+            children: <Switch />,
+            desc: t('setting.memoryKeeper.desc'),
             divider: false,
-            hidden: !raw.statusBar,
-            label: t('setting.statusBarPosition.title'),
-            name: 'statusBarPosition',
+            hidden: raw.machineStatus === 'off' && !raw.enableSidebar,
+            label: t('setting.memoryKeeper.title'),
+            name: 'enableMemoryKeeper',
+            valuePropName: 'checked',
           },
           {
             children: (
@@ -193,7 +193,7 @@ const SettingForm = memo(() => {
             ),
             desc: t('setting.statusBarItems.desc'),
             divider: false,
-            hidden: !raw.statusBar,
+            hidden: raw.machineStatus !== 'bottom' && raw.machineStatus !== 'floating',
             label: t('setting.statusBarItems.title'),
             name: 'statusBarItems',
           },
@@ -201,7 +201,7 @@ const SettingForm = memo(() => {
             children: <ValueSlider max={95} min={60} step={1} unit={'°C'} />,
             desc: t('setting.statusBarWarnTemp.desc'),
             divider: false,
-            hidden: !raw.statusBar,
+            hidden: raw.machineStatus !== 'bottom' && raw.machineStatus !== 'floating',
             label: t('setting.statusBarWarnTemp.title'),
             name: 'statusBarWarnTemp',
           },
@@ -209,7 +209,7 @@ const SettingForm = memo(() => {
         title: t('setting.group.statusBar'),
       },
     ],
-    [raw.enableNotification, raw.soundEnabled, raw.soundName, raw.soundCustomUrl, raw.soundVolume, raw.statusBar],
+    [raw.enableNotification, raw.soundEnabled, raw.soundName, raw.soundCustomUrl, raw.soundVolume, raw.machineStatus, raw.enableSidebar],
   );
 
   return (

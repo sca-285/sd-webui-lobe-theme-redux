@@ -27,7 +27,6 @@ export interface WebuiSetting {
   enablePresets: boolean;
   enableSidebar: boolean;
   enableSizeTools: boolean;
-  enableSystemMonitor: boolean;
   enableTabProgress: boolean;
   enableWebFont: boolean;
   extraNetworkCardSize: number;
@@ -44,10 +43,15 @@ export interface WebuiSetting {
   i18n: I18n;
   /** SVG icon stroke width (lucide icons, the swapped WebUI buttons) */
   iconStroke: number;
+  /** Lab: A/B compare, timelapse, variant queue, VRAM guess */
+  labCompare: boolean;
+  labOom: boolean;
+  labQueue: boolean;
+  labTimelapse: boolean;
   layoutGap: number;
   layoutHideFooter: boolean;
   layoutImageButtonsTop: boolean;
-  layoutPreset: 'classic' | 'studio' | 'studioMirror' | 'workbench';
+  layoutPreset: 'classic' | 'studio' | 'studioMirror' | 'workbench' | 'canvas' | 'portrait';
   layoutSplitPreview: boolean;
   lineHeight: number;
   liteAnimation: boolean;
@@ -59,6 +63,8 @@ export interface WebuiSetting {
   /** extra space around the logo, px */
   logoSpacing: number;
   logoType: 'lobe' | 'kitchen' | 'mark' | 'wordmark' | 'custom' | 'none';
+  /** Where the machine status shows: the sidebar's System card, a bar along the bottom, or a floating pill */
+  machineStatus: 'off' | 'sidebar' | 'bottom' | 'floating';
   motionHoverLift: boolean;
   motionLevel: 'full' | 'subtle' | 'off';
   motionPanels: boolean;
@@ -94,6 +100,8 @@ export interface WebuiSetting {
   soundName: 'chime' | 'bell' | 'soft' | 'pop' | 'arcade' | 'custom';
   soundVolume: number;
   soundWhen: 'always' | 'hidden';
+  /** hue set of the Spectrum colour mode: a playful palette's name */
+  spectrumSet: string;
   splashBackground: 'aurora' | 'mesh' | 'minimal' | 'nebula' | 'waves' | 'horizon' | 'bokeh' | 'image';
   /** darkening over the background, % */
   splashDim: number;
@@ -108,9 +116,7 @@ export interface WebuiSetting {
   splashSubtitle: string | undefined;
   splashTitle: string | undefined;
   splashTransition: 'fade' | 'zoom' | 'slide' | 'blur' | 'curtain';
-  statusBar: boolean;
   statusBarItems: ('cpu' | 'ram' | 'gpu' | 'vram' | 'temp' | 'power' | 'disk')[];
-  statusBarPosition: 'bottom' | 'floating';
   statusBarWarnTemp: number;
   studioWidth: number;
   /** px, 0 = none */
@@ -153,7 +159,6 @@ export const DEFAULT_SETTING: WebuiSetting = {
   enablePresets: true,
   enableSidebar: true,
   enableSizeTools: true,
-  enableSystemMonitor: true,
   enableTabProgress: true,
   enableWebFont: true,
   extraNetworkCardSize: 86,
@@ -168,6 +173,10 @@ export const DEFAULT_SETTING: WebuiSetting = {
   fontWeight: 400,
   i18n: 'en_US',
   iconStroke: 2,
+  labCompare: true,
+  labOom: true,
+  labQueue: true,
+  labTimelapse: true,
   layoutGap: 16,
   layoutHideFooter: false,
   layoutImageButtonsTop: true,
@@ -181,6 +190,7 @@ export const DEFAULT_SETTING: WebuiSetting = {
   logoSize: 100,
   logoSpacing: 0,
   logoType: 'lobe',
+  machineStatus: 'sidebar',
   motionHoverLift: false,
   motionLevel: 'full',
   motionPanels: false,
@@ -214,6 +224,7 @@ export const DEFAULT_SETTING: WebuiSetting = {
   soundName: 'chime',
   soundVolume: 60,
   soundWhen: 'always',
+  spectrumSet: 'rainbow',
   splashBackground: 'aurora',
   splashDim: 35,
   splashEnabled: false,
@@ -225,9 +236,7 @@ export const DEFAULT_SETTING: WebuiSetting = {
   splashSubtitle: '',
   splashTitle: '',
   splashTransition: 'fade',
-  statusBar: false,
   statusBarItems: ['cpu', 'ram', 'gpu', 'vram', 'temp'],
-  statusBarPosition: 'bottom',
   statusBarWarnTemp: 80,
   studioWidth: 36,
   surfaceBlur: 0,

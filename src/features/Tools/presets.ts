@@ -75,7 +75,7 @@ const visible = (id: string) => {
   return Boolean(element && element.offsetParent !== null);
 };
 
-const hiresEnabled = () => {
+export const hiresEnabled = () => {
   const box =
     $<HTMLInputElement>('#txt2img_hr-visible-checkbox') ||
     $<HTMLInputElement>('#txt2img_hr input[type=checkbox]') ||

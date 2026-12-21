@@ -57,6 +57,7 @@ export const installProgressHook = (): boolean => {
           id: idTask,
           info: {
             eta: typeof response?.eta === 'number' ? response.eta : undefined,
+            preview: typeof response?.live_preview === 'string' ? response.live_preview : undefined,
             progress: Number(response?.progress) || 0,
             textinfo: response?.textinfo || undefined,
           },

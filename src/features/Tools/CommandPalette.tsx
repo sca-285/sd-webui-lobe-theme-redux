@@ -20,6 +20,9 @@ import {
   Square,
   SunMoon,
   Waves,
+  Film,
+  GitCompareArrows,
+  ListOrdered,
 } from 'lucide-react';
 import qs from 'query-string';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -234,6 +237,9 @@ const CommandPalette = memo<{ onClose: () => void; open: boolean }>(({ open, onC
       { group: 'action', icon: FastForward, id: 'skip', keywords: 'next', run: () => clickSkip(), title: p('skip') },
       { group: 'action', icon: History, id: 'history', run: () => bus.emit('open:history'), title: p('openHistory') },
       { group: 'action', icon: Bookmark, id: 'presets', run: () => bus.emit('open:presets'), title: p('openPresets') },
+      { group: 'action', icon: GitCompareArrows, id: 'lab-compare', keywords: 'ab diff', run: () => bus.emit('open:lab', { tool: 'compare' }), title: p('labCompare') },
+      { group: 'action', icon: Film, id: 'lab-timelapse', keywords: 'gif webm preview', run: () => bus.emit('open:lab', { tool: 'timelapse' }), title: p('labTimelapse') },
+      { group: 'action', icon: ListOrdered, id: 'lab-queue', keywords: 'batch variants sweep', run: () => bus.emit('open:lab', { tool: 'queue' }), title: p('labQueue') },
       {
         group: 'action',
         icon: BookmarkPlus,

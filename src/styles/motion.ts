@@ -142,11 +142,11 @@ export default () => css`
   /* ---- Classic layout: column gap, and whether the result column stays in view
      while the settings scroll (the WebUI's default) */
   @media (min-width: 1001px) {
-    html:not(.lobe-studio) :is(#tab_txt2img, #tab_img2img) :has(> :is(#txt2img_results, #img2img_results)) {
+    html:not(.lobe-studio):not(.lobe-portrait) :is(#tab_txt2img, #tab_img2img) :has(> :is(#txt2img_results, #img2img_results)) {
       gap: var(--lobe-layout-gap, 16px) !important;
     }
 
-    html:not(.lobe-studio) body.lobe-layout-scroll :is(#txt2img_results, #img2img_results, #extras_results) {
+    html:not(.lobe-studio):not(.lobe-portrait) body.lobe-layout-scroll :is(#txt2img_results, #img2img_results, #extras_results) {
       position: relative !important;
       top: 0 !important;
     }

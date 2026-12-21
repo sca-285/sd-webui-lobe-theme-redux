@@ -62,13 +62,13 @@ const Inner = memo<DivProps>(() => {
             <PresetsPanel />
           </Suspense>
         )}
-        {setting.enableSystemMonitor && (
+        {setting.machineStatus === 'sidebar' && (
           <Suspense fallback={null}>
             <SystemMonitor memory={setting.enableMemoryKeeper} />
           </Suspense>
         )}
-        {/* with the System card on, the Memory Keeper is part of it */}
-        {setting.enableMemoryKeeper && !setting.enableSystemMonitor && (
+        {/* in the System card or on the status bar, the Memory Keeper is part of them */}
+        {setting.enableMemoryKeeper && setting.machineStatus === 'off' && (
           <Suspense fallback={null}>
             <MemoryKeeper />
           </Suspense>

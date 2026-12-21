@@ -56,6 +56,7 @@ The original Lobe Theme was made for AUTOMATIC1111 on Gradio 3. **Redux brings i
 - [Start-up splash](#start-up-splash)
 - [Alerts and sound](#alerts-and-sound)
 - [Status bar](#status-bar)
+- [The Lab: A/B, VRAM guess, timelapse, queue](#the-lab-ab-vram-guess-timelapse-queue)
 - [Layout presets: Classic and Studio](#layout-presets-classic-and-studio)
 - [Aspect ratios and suggested settings](#aspect-ratios-and-suggested-settings)
 - [Chaotic seeds](#chaotic-seeds)
@@ -135,7 +136,16 @@ Off by default. With *Reduce Animation* on, the art holds still.
 
 <img alt="Status bar along the bottom, and as a floating pill" src="./docs/redux/status-bar.webp">
 
-CPU, RAM, GPU load, VRAM, temperature, power and free disk at a glance, with small meters that turn amber and red. Along the bottom of the page with the GPU's name, or as a floating pill. You choose what it shows and the temperature that counts as hot. GPU load, temperature and power need an NVIDIA card (NVML).
+CPU, RAM, GPU load, VRAM, temperature, power and free disk at a glance, with small meters that turn amber and red. **Theme Settings → Alerts → Machine status** picks one place for it: the System card in the sidebar, a bar along the bottom of the page with the GPU's name, or a floating pill. The bar and the pill carry the Memory Keeper too: Free RAM, Free VRAM, Free VRAM+RAM, the VRAM mode, and the full Memory Keeper in a popover. You choose what it shows and the temperature that counts as hot. GPU load, temperature and power need an NVIDIA card (NVML).
+
+### The Lab: A/B, VRAM guess, timelapse, queue
+
+A row under **Generate** (Theme Settings → Tools → Lab, each part can be turned off):
+
+- **VRAM guess**: before you press Generate, roughly how much VRAM the next job needs against what is free now, from the size, batch, hires and model family. Green, amber or red, with what would fit (a smaller batch, a lower hires scale, a tiled VAE); Generate gets a red edge when it will likely run out. Needs a CUDA GPU.
+- **A/B compare**: two results of this session or the history over each other with a slider, or side by side, with the parameters that differ and the prompt words added or gone.
+- **Timelapse**: the live previews of a job played back from noise to the final image, saved as GIF or WebM. Turn on the WebUI's live previews (Settings → Live previews).
+- **Variant queue**: vary up to three things of the current settings (seeds, CFG, steps, sampler, schedule type, denoising, a LoRA's weight, words added to the prompt); every combination becomes a job and they run one after another. When it ends, every value goes back, and you get a toast, a sound and a notification.
 
 ### Layout presets: Classic and Studio
 
@@ -147,6 +157,8 @@ CPU, RAM, GPU load, VRAM, temperature, power and free disk at a glance, with sma
 - **Studio** (above): the tabs become a rail of icons on the left, with the theme's buttons at its foot, and the page gets the full height. txt2img and img2img become two columns as tall as the window: the controls and the result. The controls show one thing at a time, **Prompt**, **Parameters** or **Extensions**, with **Generate** always in view.
 - **Studio, mirrored**: the same, with the result on the left.
 - **Workbench**, for wide screens (over 1600 px): three columns, so nothing has to be switched to write the prompt. txt2img: **Prompt** | **Parameters** or **Extensions** | the result. img2img: the **input image** | the prompt over the parameters | the result, so before and after sit side by side. Narrower windows get Studio.
+- **Canvas**: the result fills the middle; the prompt and negative prompt sit side by side in a composer bar along the bottom with **Generate** beside them; the parameters are a drawer on the left that folds away to a thin strip.
+- **Portrait**, for a screen on its side or half a window: one column, prompt and **Generate** on top, the result under them, Parameters / Extensions below.
 
 Under the presets: the **width of the control column** in Studio and Workbench, the **gap between the columns**, and for Classic whether the result column **stays in view** while the settings scroll (as in the WebUI) or scrolls with the page.
 
@@ -806,7 +818,7 @@ Under **Width** and **Height**, in txt2img and img2img:
 
 #### `22` System Monitor
 
-Under the quick settings: CPU, RAM, GPU load, VRAM, GPU temperature and power, and disk, with a short history line, in the spirit of ComfyUI's Crystools. GPU load and temperature come from NVIDIA's NVML: the theme installs `nvidia-ml-py` on the next start (a small pure-Python package); without it, VRAM still shows. **Theme Settings → Sidebar → System monitor** turns it off.
+Under the quick settings: CPU, RAM, GPU load, VRAM, GPU temperature and power, and disk, with a short history line, in the spirit of ComfyUI's Crystools. GPU load and temperature come from NVIDIA's NVML: the theme installs `nvidia-ml-py` on the next start (a small pure-Python package); without it, VRAM still shows. **Theme Settings → Alerts → Machine status** moves it to a bottom bar or a floating pill, or turns it off.
 
 <div align="right">
 
@@ -896,7 +908,7 @@ Under **Seed**, in txt2img and img2img (the reForge *Chaotic Seeds* extension, b
 
 #### `29` Memory Keeper
 
-In the **System** card of the Quick Setting sidebar (the *sd-webui-memory-keeper* extension, built into the theme; with the System monitor off, in a **Memory** card of its own):
+In the **System** card of the Quick Setting sidebar (the *sd-webui-memory-keeper* extension, built into the theme; with Machine status off, in a **Memory** card of its own; with the bottom bar or the floating pill, on the bar):
 
 - The **RAM** and **VRAM** bars are split into the WebUI (in the bar's load colour), what it started (an LLM server such as Prompt Vault's Qwen) and every other program; the tooltip gives each in GB.
 - **Free VRAM**: everything not kept off the GPU; models go to RAM (back fast), servers are stopped. **Free RAM**: what is only in RAM (models moved off the GPU, caches, servers on the CPU) is let go of; what is on the GPU stays. **Free VRAM+RAM**: everything not kept is let go of. Freed RAM is handed back to the system.

@@ -22,12 +22,21 @@
  * not moved out of it, only positioned over the first column (its ancestors
  * up to the tab are made static so the tab is what it is placed against, and
  * the settings column does not clip or scroll it).
+ *
+ * Canvas puts the result in the middle of the window, as large as it gets, and
+ * the prompt in a composer bar along the bottom with Generate beside it; the
+ * parameters live in a drawer on the left that folds away to a thin strip.
+ *
+ * Portrait is one column for a window standing on its side or half a screen:
+ * prompt and Generate on top, the result under them, the parameters below,
+ * and the page scrolls.
  */
-import { PenLine, Puzzle, SlidersHorizontal } from 'lucide-static';
+import { PanelLeft, PenLine, Puzzle, SlidersHorizontal } from 'lucide-static';
 
 import { $ } from '@/scripts/webui';
 
 export interface StudioText {
+  drawer: string;
   extensions: string;
   parameters: string;
   prompt: string;
@@ -40,6 +49,11 @@ const STORE = 'lobe-studio-panel';
 const HTML_CLASS = 'lobe-studio';
 const MIRROR_CLASS = 'lobe-studio-mirror';
 const WORKBENCH_CLASS = 'lobe-workbench';
+const CANVAS_CLASS = 'lobe-canvas';
+const PORTRAIT_CLASS = 'lobe-portrait';
+const DRAWER_STORE = 'lobe-canvas-drawer';
+/** height of Canvas's composer bar */
+const COMPOSER = 'var(--lobe-canvas-composer, 200px)';
 /** Workbench needs room for three columns; below this, the Studio layout. */
 export const WORKBENCH_MIN_WIDTH = 1601;
 const TABS = ['txt2img', 'img2img'] as const;
@@ -82,6 +96,74 @@ ${any} #${tab}_settings > #mode_img2img {
 }`;
   return `@media (min-width: ${WORKBENCH_MIN_WIDTH}px) {${common}${layout}
 }`;
+};
+
+/** Canvas and Portrait show the prompt all the time: the switch chooses Parameters or Extensions. */
+const promptAlwaysCss = (cls: string, tab: string) => {
+  const sel = `html.${cls} #tab_${tab}:not([style*="display: none"])`;
+  const any = `${sel}[data-lobe-panel]`;
+  return `
+${sel} .lobe-studio-switch > button[data-panel="prompt"] { display: none !important; }
+${any} #${tab}_settings { display: flex !important; }
+${any} #${tab}_prompt_container { display: flex !important; }
+${any} :is(#${tab}_tools, #${tab}_styles_row) { display: flex !important; }
+${sel}[data-lobe-panel="prompt"] #${tab}_script_container { display: none !important; }`;
+};
+
+const canvasCss = (tab: (typeof TABS)[number]) => {
+  const cv = `html.${CANVAS_CLASS} #tab_${tab}:not([style*="display: none"])`;
+  return `@media (min-width: 1001px) {${promptAlwaysCss(CANVAS_CLASS, tab)}
+${cv} {
+  grid-template-columns: minmax(300px, calc(var(--lobe-studio-left, 36%) * 0.8)) minmax(0, 1fr) minmax(220px, 15%);
+  grid-template-rows: auto minmax(0, 1fr) ${COMPOSER};
+}
+${cv} .lobe-studio-switch { grid-column: 1; grid-row: 1; }
+${cv} #${tab}_settings { grid-column: 1; grid-row: 2 / span 2; }
+/* Neo makes the results sticky 80 px down the page: here they have their own place */
+${cv} #${tab}_results { grid-column: 2 / span 2; grid-row: 1 / span 2; position: relative !important; top: auto !important; }
+${cv} #${tab}_prompt_container {
+  grid-column: 2; grid-row: 3; flex-direction: row !important; gap: 10px !important; padding: 0 !important;
+  padding: 10px !important; border-radius: 14px;
+  background: var(--background-fill-secondary, rgba(128,128,128,0.06)); border: 1px solid var(--border-color-primary);
+  box-shadow: 0 -8px 28px rgba(0,0,0,0.18); overflow: hidden !important;
+}
+${cv} #${tab}_prompt_container > .prompt-row { flex: 1 1 0; min-width: 0; min-height: 0 !important; }
+${cv} #${tab}_actions_column { grid-column: 3; grid-row: 3; overflow: hidden auto; align-self: stretch; }
+${cv} #${tab}_gallery { height: max(300px, calc(100vh - 72px - ${COMPOSER} - var(--lobe-layout-gap, 16px) - var(--lobe-statusbar-h, 0px))) !important; }
+/* the drawer folded: a thin strip with the button that opens it again */
+${cv}[data-lobe-drawer="closed"] { grid-template-columns: 44px minmax(0, 1fr) minmax(220px, 15%); }
+${cv}[data-lobe-drawer="closed"] #${tab}_settings { display: none !important; }
+${cv}[data-lobe-drawer="closed"] .lobe-studio-switch { flex-direction: column; grid-row: 1 / span 3; align-self: start; }
+${cv}[data-lobe-drawer="closed"] .lobe-studio-switch > button:not(.lobe-drawer-toggle) { display: none !important; }
+}
+html.${CANVAS_CLASS} .lobe-studio-switch > .lobe-drawer-toggle { display: inline-flex; flex: none; padding: 0 8px; }`;
+};
+
+const portraitCss = (tab: (typeof TABS)[number]) => {
+  const pt = `html.${PORTRAIT_CLASS} #tab_${tab}:not([style*="display: none"])`;
+  return `${promptAlwaysCss(PORTRAIT_CLASS, tab)}
+${pt} {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: none !important; grid-auto-rows: auto; height: auto !important;
+  row-gap: calc(var(--lobe-layout-gap, 16px) * 0.75); padding: 0 !important;
+}
+${pt} > :is(.gap, .column), ${pt} > :is(.gap, .column) > #${tab}_toprow,
+${pt} > #${tab}_render, ${pt} > #${tab}_render > :is(.gap, .column), ${pt} > #${tab}_render > :is(.gap, .column) > .gradio-row {
+  display: contents !important;
+}
+${pt} #${tab}_render > :is(.gap, .column) > .gradio-row > .resize-handle { display: none !important; }
+${pt} :is(#${tab}_prompt_container, #${tab}_actions_column, #${tab}_results, .lobe-studio-switch, #${tab}_settings) {
+  grid-column: 1 !important; min-width: 0 !important; max-width: none !important; width: auto !important; margin: 0 !important;
+  height: auto !important; overflow: visible !important;
+}
+${pt} #${tab}_prompt_container { grid-row: 1 !important; display: flex !important; flex-direction: column; gap: 10px; padding: 0 !important; }
+${pt} #${tab}_prompt_container > .prompt-row textarea { min-height: 84px; }
+${pt} #${tab}_actions_column { grid-row: 2 !important; }
+${pt} #${tab}_results { grid-row: 3 !important; position: relative !important; top: auto !important; display: flex !important; flex-direction: column; }
+${pt} #${tab}_gallery { height: min(72vh, 100vw) !important; }
+${pt} .lobe-studio-switch { grid-row: 4 !important; }
+${pt} #${tab}_settings { grid-row: 5 !important; flex-wrap: wrap !important; }
+${pt} .lobe-drawer-toggle { display: none !important; }`;
 };
 
 const css = () => {
@@ -143,7 +225,7 @@ ${root}:is([data-lobe-panel="params"], [data-lobe-panel="ext"]) #${tab}_prompt_c
 ${root}:is([data-lobe-panel="params"], [data-lobe-panel="ext"]) :is(#${tab}_tools, #${tab}_styles_row) { display: none !important; }
 ${root}[data-lobe-panel="params"] #${tab}_script_container { display: none !important; }
 ${root}[data-lobe-panel="ext"] #${tab}_settings > :not(#${tab}_script_container) { display: none !important; }
-}`, workbenchCss(tab));
+}`, workbenchCss(tab), canvasCss(tab), portraitCss(tab));
   }
   rules.push(`
 .lobe-studio-switch {
@@ -161,8 +243,9 @@ ${root}[data-lobe-panel="ext"] #${tab}_settings > :not(#${tab}_script_container)
   color: var(--button-primary-text-color, #fff); background: var(--button-primary-background-fill, var(--color-accent));
 }
 .lobe-studio-switch svg { width: 16px; height: 16px; flex: none; }
-/* narrow windows: the usual layout, without the switcher */
-@media (max-width: 1000px) { .lobe-studio-switch { display: none !important; } }
+.lobe-studio-switch > .lobe-drawer-toggle { display: none; }
+/* narrow windows: the usual layout, without the switcher (Portrait keeps it: it is one column anyway) */
+@media (max-width: 1000px) { html:not(.${PORTRAIT_CLASS}) .lobe-studio-switch { display: none !important; } }
 `);
   return rules.join('\n');
 };
@@ -177,17 +260,27 @@ const readStore = (): Record<string, Panel> => {
 
 const icon = (svg: string) => svg.replace(/width="24"/, 'width="16"').replace(/height="24"/, 'height="16"');
 
-export const startStudioLayout = (options: { mirror: boolean; text: StudioText; workbench?: boolean }) => {
-  const { mirror, text, workbench = false } = options;
+export const startStudioLayout = (options: {
+  canvas?: boolean;
+  mirror: boolean;
+  portrait?: boolean;
+  text: StudioText;
+  workbench?: boolean;
+}) => {
+  const { canvas = false, mirror, portrait = false, text, workbench = false } = options;
   const root = document.documentElement;
-  root.classList.add(HTML_CLASS);
+  // Portrait has its own grid: not the Studio one under it
+  root.classList.toggle(HTML_CLASS, !portrait);
   root.classList.toggle(MIRROR_CLASS, mirror && !workbench);
   root.classList.toggle(WORKBENCH_CLASS, workbench);
+  root.classList.toggle(CANVAS_CLASS, canvas);
+  root.classList.toggle(PORTRAIT_CLASS, portrait);
+  const promptAlways = canvas || portrait;
   // Workbench shows the prompt beside the parameters: its switch has no Prompt button while it is wide
   const wide = window.matchMedia(`(min-width: ${WORKBENCH_MIN_WIDTH}px)`);
   const setters = new Map<string, (_panel: Panel) => void>();
   const fitPanels = () => {
-    if (!workbench || !wide.matches) return;
+    if (!promptAlways && (!workbench || !wide.matches)) return;
     for (const [tab, set] of setters) if ($(`#tab_${tab}`)?.dataset.lobePanel === 'prompt') set('params');
   };
   wide.addEventListener('change', fitPanels);
@@ -231,6 +324,25 @@ export const startStudioLayout = (options: { mirror: boolean; text: StudioText; 
       button.addEventListener('click', () => set(panel));
       bar.append(button);
     }
+    if (canvas) {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'lobe-drawer-toggle';
+      toggle.title = text.drawer;
+      toggle.innerHTML = icon(PanelLeft);
+      const setDrawer = (open: boolean) => {
+        tabRoot.dataset.lobeDrawer = open ? 'open' : 'closed';
+        toggle.setAttribute('aria-pressed', 'false');
+        try {
+          localStorage.setItem(DRAWER_STORE, open ? 'open' : 'closed');
+        } catch {
+          /* private window */
+        }
+      };
+      toggle.addEventListener('click', () => setDrawer(tabRoot.dataset.lobeDrawer === 'closed'));
+      bar.prepend(toggle);
+      setDrawer(localStorage.getItem(DRAWER_STORE) !== 'closed');
+    }
     // inside the tab's first wrapper, which the grid flattens: a grid item like the rest
     (tabRoot.querySelector(':scope > :is(.gap, .column)') || tabRoot).prepend(bar);
     switches.push(bar);
@@ -252,9 +364,12 @@ export const startStudioLayout = (options: { mirror: boolean; text: StudioText; 
   return () => {
     window.clearInterval(timer);
     wide.removeEventListener('change', fitPanels);
-    root.classList.remove(HTML_CLASS, MIRROR_CLASS, WORKBENCH_CLASS);
+    root.classList.remove(HTML_CLASS, MIRROR_CLASS, WORKBENCH_CLASS, CANVAS_CLASS, PORTRAIT_CLASS);
     for (const bar of switches) bar.remove();
-    for (const tab of TABS) $(`#tab_${tab}`)?.removeAttribute('data-lobe-panel');
+    for (const tab of TABS) {
+      $(`#tab_${tab}`)?.removeAttribute('data-lobe-panel');
+      $(`#tab_${tab}`)?.removeAttribute('data-lobe-drawer');
+    }
     document.getElementById(STYLE_ID)?.remove();
   };
 };

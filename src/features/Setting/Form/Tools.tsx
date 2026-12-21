@@ -52,11 +52,30 @@ const SettingForm = memo(() => {
     [],
   );
 
+  const lab: SettingItemGroup = useMemo(
+    () => ({
+      children: [
+        ['labOom', 'oom'],
+        ['labCompare', 'compare'],
+        ['labTimelapse', 'timelapse'],
+        ['labQueue', 'queue'],
+      ].map(([name, key]) => ({
+        children: <Switch />,
+        desc: t(`setting.lab.${key}.desc` as any) as string,
+        label: t(`setting.lab.${key}.title` as any) as string,
+        name,
+        valuePropName: 'checked',
+      })),
+      title: t('setting.group.lab'),
+    }),
+    [],
+  );
+
   return (
     <Form
       id="theme_settings"
       initialValues={setting}
-      items={[tools]}
+      items={[tools, lab]}
       onFinish={onFinish}
       onValuesChange={onValuesChange}
       style={{ flex: 1 }}

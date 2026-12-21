@@ -32,7 +32,9 @@ export const startGenerationCapture = ({
     if (signature === undefined) return;
     const result = await waitForResult(tab as GenTab, signature);
     if (!result) return;
+    bus.emit('gen:result', { id, result });
     const thumbs: (string | undefined)[] = [];
+    if (!history && !notify) return;
     if (history) {
       for (const url of result.images) thumbs.push(await makeThumb(url));
     } else if (notify && result.images[0]) {
