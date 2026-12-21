@@ -83,6 +83,13 @@ const useStyles = createStyles(({ css, token }) => ({
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
+    & .err {
+      display: block;
+      overflow: hidden;
+      color: ${token.colorError};
+      text-overflow: ellipsis;
+    }
   `,
   jobs: css`
     overflow: auto;
@@ -310,6 +317,7 @@ const QueueModal = memo<{ onClose: () => void; onDone: Parameters<typeof queue.s
                     <span className={'what'}>
                       {j.tab === 'img2img' ? 'img2img · ' : ''}
                       {describe(j.set.map((s) => (s.field === 'seed' && !s.value ? { ...s, value: '?' } : s)))}
+                      {j.error && <span className={'err'}>{j.error}</span>}
                     </span>
                     <Tag color={j.status === 'done' ? 'success' : j.status === 'failed' ? 'error' : j.status === 'running' ? 'processing' : 'default'}>
                       {t(`lab.queue.status.${j.status}`)}

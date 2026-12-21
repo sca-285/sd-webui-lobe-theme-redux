@@ -8,7 +8,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { bus } from '@/features/Tools/bus';
-import { makeThumb } from '@/features/Tools/results';
+import { makeThumb, resultSignature, waitForResult } from '@/features/Tools/results';
 import {
   type GenTab,
   clickGenerate,
@@ -153,37 +153,58 @@ const apply = async(job: Job, snap: Snapshot) => {
   setInputValue(promptBox(tab), prompt);
 };
 
-/** Wait for the job that Generate starts, then for its result (or its end without one). */
-const runOne = (tab: GenTab) =>
-  new Promise<{ images: string[] } | 'failed'>((resolve) => {
-    let jobId = '';
-    let timer = 0;
-    const offs: (() => void)[] = [];
-    const finish = (value: { images: string[] } | 'failed') => {
-      window.clearTimeout(timer);
-      for (const off of offs) off();
-      resolve(value);
-    };
-    // Generate did not start a job (the button was busy, or another tab is running)
-    timer = window.setTimeout(() => finish('failed'), 15_000);
-    offs.push(
-      bus.on('gen:start', ({ id, tab: t }) => {
-        if (t !== tab || jobId) return;
-        jobId = id;
-        window.clearTimeout(timer);
-      }),
-      bus.on('gen:result', ({ id, result }) => {
-        if (id === jobId) finish({ images: result.images });
-      }),
-      bus.on('gen:end', ({ id }) => {
-        if (id !== jobId) return;
-        // the result arrives after the end, if there is one
-        window.clearTimeout(timer);
-        timer = window.setTimeout(() => finish('failed'), 35_000);
-      }),
-    );
-    clickGenerate(tab);
+const running = (tab: GenTab) => {
+  const button = document.querySelector<HTMLElement>(`#${tab}_interrupt`);
+  return Boolean(button && button.offsetParent !== null && getComputedStyle(button).display !== 'none');
+};
+
+/** Resolves when `check` holds, or with false after `ms`. */
+const until = async(check: () => boolean, ms: number) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (check()) return true;
+    await sleep(250);
+  }
+  return false;
+};
+
+/**
+ * Press Generate and wait for that job: started when the hook reports it or
+ * Interrupt shows, ended when the hook reports it or Interrupt has been gone for
+ * a second, then the new result in the gallery.
+ */
+const runOne = async(tab: GenTab): Promise<{ images: string[] } | { error: string }> => {
+  const before = resultSignature(tab);
+  let started = false;
+  let ended = false;
+  let jobId = '';
+  const offStart = bus.on('gen:start', ({ id, tab: t }) => {
+    if (t !== tab || started) return;
+    started = true;
+    jobId = id;
   });
+  const offEnd = bus.on('gen:end', ({ id }) => {
+    if (id === jobId) ended = true;
+  });
+  try {
+    clickGenerate(tab);
+    if (!(await until(() => started || running(tab), 20_000))) return { error: 'Generate did not start a job' };
+    started = true;
+    let idle = 0;
+    // no time limit while it runs: a long job is still a job
+    for (;;) {
+      if (ended) break;
+      idle = running(tab) ? 0 : idle + 1;
+      if (idle >= 4) break;
+      await sleep(250);
+    }
+    const result = await waitForResult(tab, before, 45_000);
+    return result?.images.length ? { images: result.images } : { error: 'the job ended without a new image' };
+  } finally {
+    offStart();
+    offEnd();
+  }
+};
 
 export interface QueueSummary {
   done: number;
@@ -216,9 +237,9 @@ export const queue = {
         await apply(job, snaps.get(job.tab)!);
         await sleep(300);
         const result = await runOne(job.tab);
-        if (result === 'failed') {
+        if ('error' in result) {
           failed++;
-          patchJob(job.id, { status: 'failed' });
+          patchJob(job.id, { error: result.error, status: 'failed' });
         } else {
           done++;
           patchJob(job.id, { status: 'done', thumb: result.images[0] ? await makeThumb(result.images[0], 96) : undefined });

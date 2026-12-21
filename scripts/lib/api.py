@@ -11,7 +11,7 @@ from scripts.lib.prompt import LobePrompt
 from scripts.lib.locale import LobeLocale
 from scripts.lib.lobe_log import LobeLog
 from scripts.lib.store import LobeStore
-from scripts.lib import choices, loras, pause, system
+from scripts.lib import choices, images, loras, pause, system
 
 ASSETS_FOLDER = (Path(__file__).parent.parent.parent / "assets").resolve()
 # not every Python registers these, and browsers want the right type for fonts
@@ -110,6 +110,13 @@ class LobeApi:
             if path is None:
                 return JSONResponse({"error": "not found"}, status_code=404)
             return FileResponse(path, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+        @app.get("/lobe/image")
+        def lobe_image(src: str = ""):
+            path = images.resolve(src)
+            if path is None:
+                return JSONResponse({"error": "not found"}, status_code=404)
+            return FileResponse(path, headers={"Cache-Control": "private, max-age=3600"})
 
         # ---------------------------------------------------------- user data
 

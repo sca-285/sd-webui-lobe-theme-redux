@@ -6,6 +6,7 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 
 | Version | What it brought |
 | :-- | :-- |
+| [v1.13.1](#ltr-v1131--lab-fixes) | A/B, timelapse and the queue work on more setups (Neo with other extensions) |
 | [v1.13](#ltr-v113--lab-and-two-new-layouts) | The Lab: A/B compare, a VRAM guess before Generate, denoising timelapse (GIF / WebM), a variant queue; Canvas and Portrait layouts |
 | [v1.12](#ltr-v112--machine-status-and-playful-spectrum) | Machine status in one place (sidebar, bottom bar or floating pill) with the RAM/VRAM buttons on the bar; playful palettes colour buttons like Rainbow; dropdowns fixed |
 | [v1.11](#ltr-v111--pause-background-art-and-fonts) | Pause / Continue a running generation; background art behind the interface; twenty more fonts |
@@ -22,6 +23,16 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 | [v1.1](#ltr-v11--aspect-ratios-and-image-buttons) | Aspect ratios and suggested settings, image buttons under Generate |
 | [v1.0](#ltr-v10--redux-begins) | Forge, Neo and reForge; tab bar, command palette, history, presets, LoRA tools, offline assets |
 | [Lobe Theme](#lobe-theme-original) | The original changelog, up to 3.5.4 |
+
+### LTR v1.13.1 · Lab fixes
+
+#### 🐛 Fixes
+
+- The Lab saw no results on some setups, so A/B had nothing to show, the timelapse caught no frames and every queued job failed: a job's result now counts once its infotext and images settle, whatever else the info panel keeps changing (extensions that add scores or buttons there).
+- Jobs are also seen starting and ending through the Interrupt button, and the theme wraps requestProgress again if another extension replaced it after the theme.
+- The queue waits for a job as long as it runs (long jobs with ADetailer counted as failed), and a failed job shows why under its line.
+- A/B loads images through the theme's server (`/lobe/image`, only images in the WebUI's and its output folders), then the gallery's URL, then the history thumbnail.
+- The timelapse also reads the live preview the page shows, and keeps blob: previews as data.
 
 ### LTR v1.13 · Lab and two new layouts
 

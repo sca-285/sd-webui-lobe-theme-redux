@@ -20,7 +20,7 @@ import { startExtraNetworkRail } from './extraNetworkRail';
 import { startFolderTree } from './folderTree';
 import { startProgressFx } from './progressFx';
 import { startGenerationCapture } from './generation';
-import { installProgressHook } from './hook';
+import { installProgressHook, startJobWatcher } from './hook';
 import { startImageButtons } from './imageButtons';
 import { startLoraTools } from './loraTools';
 import { startPauseButton } from './pauseButton';
@@ -47,9 +47,11 @@ const Tools = memo(() => {
   const [historyLoaded, setHistoryLoaded] = useState(false);
 
   useEffect(() => {
-    if (installProgressHook()) return;
-    // progressbar.js not run yet: try again once the UI is up
-    onUiLoaded(() => installProgressHook());
+    if (!installProgressHook()) {
+      // progressbar.js not run yet: try again once the UI is up
+      onUiLoaded(() => installProgressHook());
+    }
+    return startJobWatcher();
   }, []);
 
   useEffect(() => {

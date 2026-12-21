@@ -221,6 +221,30 @@ const wordDiff = (a: string, b: string) => {
   return { added: wb.filter((w) => !wa.includes(w)), removed: wa.filter((w) => !wb.includes(w)) };
 };
 
+/** Where to load a result from, best first: through the theme's server, as the gallery had it, its thumbnail. */
+const sourcesOf = (p: Pick) =>
+  [
+    /file=/.test(p.url) ? `/lobe/image?src=${encodeURIComponent(p.url)}` : '',
+    p.url,
+    p.thumb || '',
+  ].filter(Boolean);
+
+/** An image that tries the next source when one fails. */
+const Img = memo<{ alt: string; pick: Pick; style?: React.CSSProperties }>(({ alt, pick, style }) => {
+  const sources = useMemo(() => sourcesOf(pick), [pick.url, pick.thumb]);
+  const [i, setI] = useState(0);
+  useEffect(() => setI(0), [sources]);
+  return (
+    <img
+      alt={alt}
+      draggable={false}
+      onError={() => setI((n) => (n + 1 < sources.length ? n + 1 : n))}
+      src={sources[i]}
+      style={style}
+    />
+  );
+});
+
 const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClose }) => {
   const { cx, styles } = useStyles();
   const { t } = useTranslation();
@@ -302,7 +326,7 @@ const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClo
       <div className={styles.strip}>
         {picks.map((p) => (
           <button aria-pressed={p.key === value} key={p.key} onClick={() => set(p.key)} title={new Date(p.time).toLocaleTimeString()} type={'button'}>
-            <img alt={''} loading={'lazy'} src={p.thumb || p.url} />
+            {p.thumb ? <img alt={''} loading={'lazy'} src={p.thumb} /> : <Img alt={''} pick={p} />}
           </button>
         ))}
       </div>
@@ -344,8 +368,8 @@ const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClo
                 onPointerMove={(e) => e.buttons && move(e)}
                 ref={stage}
               >
-                {pb && <img alt={'B'} draggable={false} src={pb.url} />}
-                {pa && <img alt={'A'} draggable={false} src={pa.url} style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }} />}
+                {pb && <Img alt={'B'} pick={pb} />}
+                {pa && <Img alt={'A'} pick={pa} style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }} />}
                 <span className={styles.handle} style={{ left: `calc(${pos}% - 1px)` }} />
                 <span className={styles.label} style={{ left: 8 }}>
                   A
@@ -357,13 +381,13 @@ const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClo
             ) : (
               <div className={styles.side}>
                 <div>
-                  {pa && <img alt={'A'} src={pa.url} />}
+                  {pa && <Img alt={'A'} pick={pa} />}
                   <span className={styles.label} style={{ left: 8 }}>
                     A
                   </span>
                 </div>
                 <div>
-                  {pb && <img alt={'B'} src={pb.url} />}
+                  {pb && <Img alt={'B'} pick={pb} />}
                   <span className={styles.label} style={{ left: 8 }}>
                     B
                   </span>

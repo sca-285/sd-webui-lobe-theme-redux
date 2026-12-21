@@ -62,10 +62,13 @@ export const resultSignature = (tab: string) =>
 export const waitForResult = async(tab: GenTab, before: string, timeout = 30_000): Promise<GenResult | undefined> => {
   const start = Date.now();
   let last = '';
+  // settled = the same infotext and images twice in a row; the rest of the info
+  // panel may keep changing (extensions that add scores or buttons to it)
+  const core = () => `${readInfotext(tab)}|${readGalleryImages(tab).join('|')}`;
   while (Date.now() - start < timeout) {
     await sleep(300);
-    const now = resultSignature(tab);
-    if (now === before) continue;
+    if (resultSignature(tab) === before) continue;
+    const now = core();
     if (now !== last) {
       last = now;
       continue;
