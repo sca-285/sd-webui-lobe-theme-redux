@@ -11,7 +11,7 @@ from scripts.lib.prompt import LobePrompt
 from scripts.lib.locale import LobeLocale
 from scripts.lib.lobe_log import LobeLog
 from scripts.lib.store import LobeStore
-from scripts.lib import choices, images, loras, pause, system
+from scripts.lib import choices, images, jobs, loras, pause, system
 
 ASSETS_FOLDER = (Path(__file__).parent.parent.parent / "assets").resolve()
 # not every Python registers these, and browsers want the right type for fonts
@@ -117,6 +117,27 @@ class LobeApi:
             if path is None:
                 return JSONResponse({"error": "not found"}, status_code=404)
             return FileResponse(path, headers={"Cache-Control": "private, max-age=3600"})
+
+        # ---------------------------------------------------------- jobs (the Lab)
+
+        @app.get("/lobe/jobs")
+        def lobe_jobs(after: int = 0):
+            return JSONResponse(jobs.listing(after), headers={"Cache-Control": "no-store"})
+
+        # `run` only makes the URL unique: numbers start over when the WebUI restarts
+        @app.get("/lobe/jobs/{seq}/image/{index}")
+        def lobe_job_image(seq: int, index: int, run: str = ""):
+            path = jobs.image_path(seq, index)
+            if path is None:
+                return JSONResponse({"error": "not found"}, status_code=404)
+            return FileResponse(path, headers={"Cache-Control": "private, max-age=3600"})
+
+        @app.get("/lobe/jobs/{seq}/frame/{index}")
+        def lobe_job_frame(seq: int, index: int, run: str = ""):
+            data = jobs.frame(seq, index)
+            if data is None:
+                return JSONResponse({"error": "not found"}, status_code=404)
+            return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
 
         # ---------------------------------------------------------- user data
 

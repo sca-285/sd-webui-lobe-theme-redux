@@ -963,7 +963,8 @@
       "params": "Thông số khác nhau",
       "prompt": "Prompt",
       "negative": "Negative prompt",
-      "same": "Giống nhau"
+      "same": "Giống nhau",
+      "gone": "Không tải được ảnh này nữa: file đã bị chuyển đi hoặc bị xoá."
     },
     "timelapse": {
       "tip": "Phát lại preview của các lượt vừa chạy, từ nhiễu tới ảnh; lưu GIF hoặc WebM",
@@ -972,7 +973,8 @@
       "empty": "Chưa bắt được preview nào",
       "howto": "Timelapse được ghép từ preview trực tiếp của WebUI: bật Settings → Live previews → Show live previews (mỗi 1-2 bước cho timelapse mượt), rồi tạo ảnh.",
       "frames": "{{n}} khung",
-      "speed": "Tốc độ"
+      "speed": "Tốc độ",
+      "off": "WebUI đang tắt live preview nên không có gì để dựng timelapse. Bật Settings → Live previews → Show live previews rồi tạo ảnh lại."
     },
     "queue": {
       "tip": "Xếp hàng các biến thể của cài đặt hiện tại và chạy khi bạn vắng mặt",
@@ -1015,6 +1017,7 @@
       "stopped": "Đã dừng hàng đợi",
       "finished": "Hàng đợi đã chạy xong",
       "summary": "{{done}} xong, {{failed}} lỗi"
-    }
+    },
+    "restart": "Phần server của bản cập nhật này chưa chạy: hãy tắt hẳn WebUI, mở lại, rồi tải lại trang này."
   }
 }

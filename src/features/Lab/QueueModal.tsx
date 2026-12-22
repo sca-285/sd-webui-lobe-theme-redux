@@ -2,7 +2,7 @@
  * The variant queue's window: build variants from the current settings (one
  * or two things to vary, every combination becomes a job), then run them.
  */
-import { Button, Empty, InputNumber, Modal, Segmented, Select, Tag } from 'antd';
+import { Button, Empty, Input, InputNumber, Modal, Segmented, Select, Tag } from 'antd';
 import { createStyles } from 'antd-style';
 import { Play, Plus, Square, Trash2, X } from 'lucide-react';
 import { memo, useEffect, useMemo, useState } from 'react';
@@ -255,8 +255,7 @@ const QueueModal = memo<{ onClose: () => void; onDone: Parameters<typeof queue.s
                   />
                 )}
                 {!['seed', 'sampler', 'scheduler'].includes(a.field) && (
-                  <input
-                    className={'ant-input'}
+                  <Input
                     onChange={(e) => setAxis(i, { text: e.target.value })}
                     placeholder={
                       a.field === 'prompt'

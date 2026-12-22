@@ -2,7 +2,7 @@
  * Timelapse: the live previews a job sent while it ran, played back from
  * noise to the final image, and saved as a GIF or a WebM video.
  */
-import { Alert, Button, Empty, Modal, Progress, Select, Slider } from 'antd';
+import { Alert, Button, Empty, Modal, Progress, Select, Slider, Spin } from 'antd';
 import { createStyles } from 'antd-style';
 import { Download, Pause, Play } from 'lucide-react';
 import { memo, useEffect, useMemo, useState } from 'react';
@@ -44,7 +44,7 @@ const useStyles = createStyles(({ css, token }) => ({
 const TimelapseModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClose }) => {
   const { styles } = useStyles();
   const { t } = useTranslation();
-  const results = useLabResults();
+  const { previews, results, server } = useLabResults(open);
   const withFrames = results.filter((r) => r.frames.length > 0);
   const [id, setId] = useState<string>();
   const [fps, setFps] = useState(12);
@@ -57,11 +57,29 @@ const TimelapseModal = memo<{ onClose: () => void; open: boolean }>(({ open, onC
 
   useEffect(() => setFrame(0), [current?.id]);
 
+  // the frames come from the server one by one: load them all first, so playback does not flicker
+  const [loaded, setLoaded] = useState<HTMLImageElement[]>([]);
   useEffect(() => {
-    if (!open || !playing || list.length < 2) return;
+    let stopped = false;
+    setLoaded([]);
+    if (!open) return;
+    const all = [...new Set(list)].map((src) => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    });
+    Promise.allSettled(all.map((img) => img.decode())).then(() => !stopped && setLoaded(all));
+    return () => {
+      stopped = true;
+    };
+  }, [open, list]);
+  const ready = loaded.length > 0;
+
+  useEffect(() => {
+    if (!open || !playing || !ready || list.length < 2) return;
     const timer = window.setInterval(() => setFrame((f) => (f + 1) % list.length), 1000 / fps);
     return () => window.clearInterval(timer);
-  }, [open, playing, list.length, fps]);
+  }, [open, playing, ready, list.length, fps]);
 
   const save = async(kind: 'gif' | 'webm') => {
     if (!current || busy) return;
@@ -81,7 +99,12 @@ const TimelapseModal = memo<{ onClose: () => void; open: boolean }>(({ open, onC
       {withFrames.length === 0 ? (
         <div className={styles.wrap}>
           <Empty description={t('lab.timelapse.empty')} />
-          <Alert message={t('lab.timelapse.howto')} showIcon type={'info'} />
+          {server === false && <Alert message={t('lab.restart')} showIcon type={'warning'} />}
+          <Alert
+            message={previews === false ? t('lab.timelapse.off') : t('lab.timelapse.howto')}
+            showIcon
+            type={previews === false ? 'warning' : 'info'}
+          />
         </div>
       ) : (
         <div className={styles.wrap}>
@@ -89,7 +112,7 @@ const TimelapseModal = memo<{ onClose: () => void; open: boolean }>(({ open, onC
             <Select
               onChange={setId}
               options={withFrames.map((r) => ({
-                label: `${new Date(r.time).toLocaleTimeString()} · ${r.tab} · ${t('lab.timelapse.frames', { n: r.frames.length })}`,
+                label: `${new Date(r.time).toLocaleTimeString()} ${r.tab ? ` · ${r.tab}` : ''} · ${t('lab.timelapse.frames', { n: r.frames.length })}`,
                 value: r.id,
               }))}
               style={{ minWidth: 280 }}
@@ -100,7 +123,7 @@ const TimelapseModal = memo<{ onClose: () => void; open: boolean }>(({ open, onC
             <Slider max={30} min={2} onChange={setFps} style={{ flex: '1 1 160px' }} value={fps} />
             <span style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{fps} fps</span>
           </div>
-          <div className={styles.stage}>{list[frame] && <img alt={''} src={list[frame]} />}</div>
+          <div className={styles.stage}>{ready ? list[frame] && <img alt={''} src={list[frame]} /> : <Spin />}</div>
           <Slider
             max={Math.max(0, list.length - 1)}
             min={0}

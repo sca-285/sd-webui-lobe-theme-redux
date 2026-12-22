@@ -49,6 +49,41 @@ const json = async <T,>(input: string, init?: RequestInit): Promise<T> => {
   return response.json();
 };
 
+/** One generation as the server recorded it (scripts/lib/jobs.py). */
+export interface ServerJob {
+  error: string;
+  /** how many live previews it kept */
+  frames: number;
+  id: string;
+  images: { infotext: string }[];
+  infotext: string;
+  seq: number;
+  status: 'queued' | 'running' | 'done' | 'error';
+  time: number;
+}
+export interface JobList {
+  available: boolean;
+  jobs: ServerJob[];
+  /** whether the WebUI makes live previews at all */
+  previews: boolean;
+  run: string;
+  seq: number;
+}
+
+export const jobsApi = {
+  frameUrl: (run: string, seq: number, index: number) => `/lobe/jobs/${seq}/frame/${index}?run=${run}`,
+  imageUrl: (run: string, seq: number, index: number) => `/lobe/jobs/${seq}/image/${index}?run=${run}`,
+  /** The jobs since `after`; undefined when this server has no such route (WebUI not restarted since the update). */
+  list: async(after = 0): Promise<JobList | undefined> => {
+    try {
+      const list = await json<JobList>(`/lobe/jobs?after=${after}`);
+      return list.available ? list : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+};
+
 export const historyApi = {
   add: (entry: { images: { thumb?: string; url: string }[]; infotext: string; tab: string; time: number }) =>
     json<HistoryEntry>('/lobe/history', { body: JSON.stringify(entry), method: 'POST' }),

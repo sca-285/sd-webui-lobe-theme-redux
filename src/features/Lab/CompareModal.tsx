@@ -3,7 +3,7 @@
  * side by side), and what differs between their settings: the parameters
  * that changed, and the words added to or gone from the prompts.
  */
-import { Button, Empty, Modal, Segmented } from 'antd';
+import { Alert, Button, Empty, Modal, Segmented, Spin } from 'antd';
 import { createStyles } from 'antd-style';
 import { ArrowLeftRight } from 'lucide-react';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
@@ -54,21 +54,36 @@ const useStyles = createStyles(({ css, token }) => ({
     }
 
     & table {
+      table-layout: fixed;
       width: 100%;
       border-collapse: collapse;
       font-variant-numeric: tabular-nums;
     }
 
     & td {
+      overflow-wrap: anywhere;
       padding: 3px 4px;
       vertical-align: top;
       border-block-end: 1px solid ${token.colorBorderSecondary};
     }
 
     & td:first-child {
+      width: 34%;
       color: ${token.colorTextTertiary};
-      white-space: nowrap;
     }
+  `,
+  gone: css`
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 16px;
+
+    color: ${token.colorTextSecondary};
+    text-align: center;
   `,
   handle: css`
     pointer-events: none;
@@ -202,8 +217,10 @@ const useStyles = createStyles(({ css, token }) => ({
   `,
   view: css`
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
     gap: 10px;
+    min-width: 0;
     min-height: 0;
   `,
 }));
@@ -230,15 +247,16 @@ const sourcesOf = (p: Pick) =>
   ].filter(Boolean);
 
 /** An image that tries the next source when one fails. */
-const Img = memo<{ alt: string; pick: Pick; style?: React.CSSProperties }>(({ alt, pick, style }) => {
+const Img = memo<{ alt: string; gone?: React.ReactNode; pick: Pick; style?: React.CSSProperties }>(({ alt, gone = null, pick, style }) => {
   const sources = useMemo(() => sourcesOf(pick), [pick.url, pick.thumb]);
   const [i, setI] = useState(0);
   useEffect(() => setI(0), [sources]);
+  if (i >= sources.length) return gone;
   return (
     <img
       alt={alt}
       draggable={false}
-      onError={() => setI((n) => (n + 1 < sources.length ? n + 1 : n))}
+      onError={() => setI((n) => n + 1)}
       src={sources[i]}
       style={style}
     />
@@ -248,7 +266,7 @@ const Img = memo<{ alt: string; pick: Pick; style?: React.CSSProperties }>(({ al
 const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClose }) => {
   const { cx, styles } = useStyles();
   const { t } = useTranslation();
-  const session = useLabResults();
+  const { results: session, server } = useLabResults(open);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [a, setA] = useState<string>();
   const [b, setB] = useState<string>();
@@ -268,14 +286,18 @@ const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClo
   const picks = useMemo(() => {
     const list: Pick[] = [];
     const seen = new Set<string>();
+    const infotexts = new Set<string>();
     for (const r of session) {
-      for (const url of r.images) {
+      infotexts.add(r.infotext);
+      for (const [index, url] of r.images.entries()) {
         if (seen.has(url)) continue;
         seen.add(url);
-        list.push({ infotext: r.infotext, key: url, time: r.time, url });
+        list.push({ infotext: r.infotexts?.[index] || r.infotext, key: url, time: r.time, url });
       }
     }
     for (const h of history) {
+      // the same job, which the session already has at full size
+      if (infotexts.has(h.infotext)) continue;
       for (const img of h.images) {
         if (seen.has(img.url)) continue;
         seen.add(img.url);
@@ -292,14 +314,8 @@ const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClo
   }, [session, history]);
 
   // newest as B, the one before as A, unless chosen
-  useEffect(() => {
-    if (!open || picks.length === 0) return;
-    if (!b || !picks.some((p) => p.key === b)) setB(picks[0].key);
-    if (!a || !picks.some((p) => p.key === a)) setA(picks[1]?.key ?? picks[0].key);
-  }, [open, picks]);
-
-  const pa = picks.find((p) => p.key === a);
-  const pb = picks.find((p) => p.key === b);
+  const pb = picks.find((p) => p.key === b) || picks[0];
+  const pa = picks.find((p) => p.key === a) || picks.find((p) => p !== pb);
 
   const diff = useMemo(() => {
     if (!pa || !pb) return;
@@ -319,6 +335,8 @@ const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClo
     if (!box) return;
     setPos(Math.min(100, Math.max(0, ((e.clientX - box.left) / box.width) * 100)));
   };
+
+  const gone = <span className={styles.gone}>{t('lab.compare.gone')}</span>;
 
   const strip = (label: string, value: string | undefined, set: (k: string) => void) => (
     <div>
@@ -353,7 +371,12 @@ const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClo
 
   return (
     <Modal centered destroyOnClose footer={null} onCancel={onClose} open={open} title={t('lab.compare.title')} width={'min(1500px, 94vw)'}>
-      {picks.length < 2 ? (
+      {server === false && <Alert message={t('lab.restart')} showIcon style={{ marginBottom: 12 }} type={'warning'} />}
+      {server === undefined ? (
+        <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}>
+          <Spin />
+        </div>
+      ) : picks.length < 2 ? (
         <Empty description={t('lab.compare.empty')} />
       ) : (
         <div className={styles.body}>
@@ -368,8 +391,8 @@ const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClo
                 onPointerMove={(e) => e.buttons && move(e)}
                 ref={stage}
               >
-                {pb && <Img alt={'B'} pick={pb} />}
-                {pa && <Img alt={'A'} pick={pa} style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }} />}
+                {pb && <Img alt={'B'} gone={gone} pick={pb} />}
+                {pa && <Img alt={'A'} gone={gone} pick={pa} style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }} />}
                 <span className={styles.handle} style={{ left: `calc(${pos}% - 1px)` }} />
                 <span className={styles.label} style={{ left: 8 }}>
                   A
@@ -381,13 +404,13 @@ const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClo
             ) : (
               <div className={styles.side}>
                 <div>
-                  {pa && <Img alt={'A'} pick={pa} />}
+                  {pa && <Img alt={'A'} gone={gone} pick={pa} />}
                   <span className={styles.label} style={{ left: 8 }}>
                     A
                   </span>
                 </div>
                 <div>
-                  {pb && <Img alt={'B'} pick={pb} />}
+                  {pb && <Img alt={'B'} gone={gone} pick={pb} />}
                   <span className={styles.label} style={{ left: 8 }}>
                     B
                   </span>
@@ -395,8 +418,8 @@ const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClo
               </div>
             )}
             <div className={styles.pickers}>
-              {strip('A', a, setA)}
-              {strip('B', b, setB)}
+              {strip('A', pa?.key, setA)}
+              {strip('B', pb?.key, setB)}
             </div>
           </div>
           <div className={styles.diff}>
@@ -412,8 +435,8 @@ const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClo
             <Button
               icon={<ArrowLeftRight size={13} />}
               onClick={() => {
-                setA(b);
-                setB(a);
+                setA(pb?.key);
+                setB(pa?.key);
               }}
               size={'small'}
             >

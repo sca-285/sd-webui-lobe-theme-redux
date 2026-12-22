@@ -7,6 +7,7 @@
  */
 import { useSyncExternalStore } from 'react';
 
+import { type ServerJob, jobsApi } from '@/features/Tools/api';
 import { bus } from '@/features/Tools/bus';
 import { makeThumb, resultSignature, waitForResult } from '@/features/Tools/results';
 import {
@@ -168,12 +169,61 @@ const until = async(check: () => boolean, ms: number) => {
   return false;
 };
 
+type Outcome = { images: string[] } | { error: string };
+
 /**
- * Press Generate and wait for that job: started when the hook reports it or
- * Interrupt shows, ended when the hook reports it or Interrupt has been gone for
- * a second, then the new result in the gallery.
+ * Press Generate and follow the job on the server, which knows when it starts,
+ * when it ends, what it made and why it failed.
  */
-const runOne = async(tab: GenTab): Promise<{ images: string[] } | { error: string }> => {
+const runOnServer = async(tab: GenTab, after: number): Promise<Outcome> => {
+  const pressed = { id: '' };
+  const offStart = bus.on('gen:start', ({ id, tab: t }) => {
+    if (t === tab && !pressed.id) pressed.id = id;
+  });
+  try {
+    // Gradio ignores a click while it still delivers the job before: press again if nothing starts
+    let job: ServerJob | undefined;
+    for (let press = 0; press < 4 && !job; press++) {
+      pressed.id = '';
+      clickGenerate(tab);
+      const end = Date.now() + 8000;
+      while (Date.now() < end && !job) {
+        await sleep(400);
+        const list = await jobsApi.list(after);
+        job = list?.jobs.find((j) => j.id === pressed.id) || list?.jobs.at(-1);
+      }
+    }
+    if (!job) return { error: 'Generate did not start a job' };
+    const { id, seq } = job;
+    let lost = 0;
+    for (;;) {
+      const list = await jobsApi.list(seq - 1);
+      job = list?.jobs.find((j) => j.id === id);
+      // no answer: a busy server, or one that restarted
+      if (!job && ++lost > 30) return { error: 'lost contact with the WebUI' };
+      if (job) lost = 0;
+      if (job?.status === 'error') return { error: job.error };
+      if (job?.status === 'done') {
+        // the next job can only start once the page has this one
+        await until(() => !running(tab), 30_000);
+        await sleep(300);
+        if (job.images.length === 0) return { error: 'the job ended without an image' };
+        return { images: job.images.map((_, i) => jobsApi.imageUrl(list!.run, seq, i)) };
+      }
+      await sleep(700);
+    }
+  } finally {
+    offStart();
+  }
+};
+
+/**
+ * The same from the page alone: started when the hook reports it or
+ * Interrupt shows, ended when the hook reports it or Interrupt has been gone for
+ * a second, then the new result in the gallery. For a server without the job
+ * record (the WebUI was not restarted since the theme was updated).
+ */
+const runOnPage = async(tab: GenTab): Promise<Outcome> => {
   const before = resultSignature(tab);
   let started = false;
   let ended = false;
@@ -204,6 +254,11 @@ const runOne = async(tab: GenTab): Promise<{ images: string[] } | { error: strin
     offStart();
     offEnd();
   }
+};
+
+const runOne = async(tab: GenTab): Promise<Outcome> => {
+  const list = await jobsApi.list();
+  return list ? runOnServer(tab, list.seq) : runOnPage(tab);
 };
 
 export interface QueueSummary {

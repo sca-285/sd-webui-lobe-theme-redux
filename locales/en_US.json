@@ -963,7 +963,8 @@
       "params": "Parameters that differ",
       "prompt": "Prompt",
       "negative": "Negative prompt",
-      "same": "Same"
+      "same": "Same",
+      "gone": "This image can no longer be loaded: its file was moved or deleted."
     },
     "timelapse": {
       "tip": "Play the last jobs' live previews from noise to image; save as GIF or WebM",
@@ -972,7 +973,8 @@
       "empty": "No live previews caught yet",
       "howto": "The timelapse is made from the WebUI's live previews: turn on Settings → Live previews → Show live previews (every 1-2 steps gives a smooth timelapse), then generate.",
       "frames": "{{n}} frames",
-      "speed": "Speed"
+      "speed": "Speed",
+      "off": "Live previews are off in the WebUI, so there is nothing to make a timelapse from. Turn on Settings → Live previews → Show live previews, then generate."
     },
     "queue": {
       "tip": "Queue variants of the current settings and run them while you are away",
@@ -1015,6 +1017,7 @@
       "stopped": "Queue stopped",
       "finished": "Queue finished",
       "summary": "{{done}} done, {{failed}} failed"
-    }
+    },
+    "restart": "The server part of this update is not loaded yet: restart the WebUI completely, then reload this page."
   }
 }

@@ -37,6 +37,23 @@ def _roots():
     return out
 
 
+def allowed(path):
+    """`path` if it is an image inside one of the folders the theme may serve from, else None."""
+    try:
+        file = Path(path).resolve()
+    except Exception:
+        return None
+    if file.suffix.lower() not in IMAGE_SUFFIXES or not file.is_file():
+        return None
+    for root in _roots():
+        try:
+            file.relative_to(root)
+            return file
+        except ValueError:
+            continue
+    return None
+
+
 def resolve(src: str):
     """The image file a gallery URL points at, or None if it is not one the theme may serve."""
     if not src:
@@ -53,12 +70,4 @@ def resolve(src: str):
         file = Path(raw).resolve()
     except Exception:
         return None
-    if file.suffix.lower() not in IMAGE_SUFFIXES or not file.is_file():
-        return None
-    for root in _roots():
-        try:
-            file.relative_to(root)
-            return file
-        except ValueError:
-            continue
-    return None
+    return allowed(file)

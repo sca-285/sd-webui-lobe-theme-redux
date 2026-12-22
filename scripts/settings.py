@@ -56,8 +56,10 @@ def init_lobe(_: Any, app: FastAPI, **kwargs):
     api.create_api_route(app)
 
     # Pause / continue: the state hook goes in now, so a pause takes at the next step
-    from scripts.lib import pause
+    from scripts.lib import jobs, pause
     pause.install()
+    # what each job made, for the Lab
+    jobs.install()
 
 
 

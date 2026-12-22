@@ -6,6 +6,7 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 
 | Version | What it brought |
 | :-- | :-- |
+| [v1.13.2](#ltr-v1132--the-lab-reads-from-the-server) | A/B, timelapse and the queue take images, settings, previews and errors from the WebUI's server instead of the page |
 | [v1.13.1](#ltr-v1131--lab-fixes) | A/B, timelapse and the queue work on more setups (Neo with other extensions) |
 | [v1.13](#ltr-v113--lab-and-two-new-layouts) | The Lab: A/B compare, a VRAM guess before Generate, denoising timelapse (GIF / WebM), a variant queue; Canvas and Portrait layouts |
 | [v1.12](#ltr-v112--machine-status-and-playful-spectrum) | Machine status in one place (sidebar, bottom bar or floating pill) with the RAM/VRAM buttons on the bar; playful palettes colour buttons like Rainbow; dropdowns fixed |
@@ -23,6 +24,15 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 | [v1.1](#ltr-v11--aspect-ratios-and-image-buttons) | Aspect ratios and suggested settings, image buttons under Generate |
 | [v1.0](#ltr-v10--redux-begins) | Forge, Neo and reForge; tab bar, command palette, history, presets, LoRA tools, offline assets |
 | [Lobe Theme](#lobe-theme-original) | The original changelog, up to 3.5.4 |
+
+### LTR v1.13.2 · The Lab reads from the server
+
+#### 🐛 Fixes
+
+- **A/B, Timelapse and Queue no longer read the page.** The server records each job: its images, infotexts, live previews, and the error if it failed. Other extensions, page changes and hidden buttons can no longer break them, and results survive a page reload. Restart the WebUI after this update; the Lab says so if you have not.
+- **Queue:** a failed job shows the WebUI's own error. If Generate ignores a click, the queue presses it again.
+- **A/B:** with a long history the picture area grew far wider than the window and ran under the settings panel; it now keeps its place. The two newest results are picked first, and an image whose file is gone says so instead of showing a broken icon.
+- **Timelapse:** frames load before playback, so it does not flicker, and it says when live previews are turned off in the WebUI.
 
 ### LTR v1.13.1 · Lab fixes
 
