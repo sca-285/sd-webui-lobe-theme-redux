@@ -24,6 +24,7 @@ import { installProgressHook, startJobWatcher } from './hook';
 import { startImageButtons } from './imageButtons';
 import { startLoraTools } from './loraTools';
 import { startPauseButton } from './pauseButton';
+import { startPromptResize } from './promptResize';
 import { startPromptSections } from './promptSections';
 import { startSizeTools } from './sizeTools';
 import { startStudioLayout } from './studioLayout';
@@ -109,6 +110,11 @@ const Tools = memo(() => {
     if (!setting.enableExtraNetworkSidebar || !setting.extraNetworkTabRail) return;
     return startExtraNetworkRail();
   }, [setting.enableExtraNetworkSidebar, setting.extraNetworkTabRail]);
+
+  useEffect(() => {
+    if (setting.promptTextareaType !== 'resizable') return;
+    return startPromptResize(t('tools.promptResize'));
+  }, [setting.promptTextareaType, i18n.language]);
 
   useEffect(() => {
     if (!setting.promptSections) return;

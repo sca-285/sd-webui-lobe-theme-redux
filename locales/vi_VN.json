@@ -923,7 +923,8 @@
       "continue": "Tiếp tục",
       "paused": "Đang tạm dừng",
       "title": "Tạm dừng sampler sau bước này, hoặc chạy tiếp từ đó"
-    }
+    },
+    "promptResize": "Kéo để đổi chiều cao; bấm đúp để về tự động"
   },
   "statusBar": {
     "temp": "Nhiệt",

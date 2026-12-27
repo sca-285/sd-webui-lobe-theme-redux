@@ -47,5 +47,6 @@ export const codeToHtml = (text: string, isDarkMode: boolean): string => {
       .map((part) => `<span style="${part.style}">${escapeHtml(part.text)}</span>`)
       .join('')}</span>`;
   });
-  return `<pre class="shiki ${isDarkMode ? 'dark' : 'light'}" style="color:${theme.foreground}" tabindex="0"><code id="lobe_highlighter">${lines.join('\n')}</code></pre>`;
+  // a last line break only makes a new line if something follows it: a text area always shows one
+  return `<pre class="shiki ${isDarkMode ? 'dark' : 'light'}" style="color:${theme.foreground}" tabindex="0"><code id="lobe_highlighter">${lines.join('\n')}${text.endsWith('\n') ? '\n' : ''}</code></pre>`;
 };

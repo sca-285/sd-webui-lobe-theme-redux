@@ -6,6 +6,7 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 
 | Version | What it brought |
 | :-- | :-- |
+| [v1.13.3](#ltr-v1133--prompt-box) | The prompt box keeps the height you drag, in every layout, and its coloured text sits exactly where you type |
 | [v1.13.2](#ltr-v1132--the-lab-reads-from-the-server) | A/B, timelapse and the queue take images, settings, previews and errors from the WebUI's server instead of the page |
 | [v1.13.1](#ltr-v1131--lab-fixes) | A/B, timelapse and the queue work on more setups (Neo with other extensions) |
 | [v1.13](#ltr-v113--lab-and-two-new-layouts) | The Lab: A/B compare, a VRAM guess before Generate, denoising timelapse (GIF / WebM), a variant queue; Canvas and Portrait layouts |
@@ -24,6 +25,13 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 | [v1.1](#ltr-v11--aspect-ratios-and-image-buttons) | Aspect ratios and suggested settings, image buttons under Generate |
 | [v1.0](#ltr-v10--redux-begins) | Forge, Neo and reForge; tab bar, command palette, history, presets, LoRA tools, offline assets |
 | [Lobe Theme](#lobe-theme-original) | The original changelog, up to 3.5.4 |
+
+### LTR v1.13.3 · Prompt box
+
+#### 🐛 Fixes
+
+- **The coloured prompt sits exactly on the text you edit.** The coloured layer was 4 px wider than the box once a scrollbar showed and used other font features, so long prompts wrapped at different words and the caret stood in the wrong place. It now copies its size, padding, font and scroll position from the box, on every change.
+- **The prompt box can be resized, and keeps its height.** Drag its lower edge (the upper edge in Canvas). Before, Gradio undid the height on the next key, and the box could not be resized at all in Studio, Workbench and Canvas. The height is remembered per box; double-click the edge for the automatic height.
 
 ### LTR v1.13.2 · The Lab reads from the server
 

@@ -923,7 +923,8 @@
       "continue": "Continue",
       "paused": "Paused",
       "title": "Pause the sampler after this step, or continue from it"
-    }
+    },
+    "promptResize": "Drag to resize; double-click for automatic height"
   },
   "statusBar": {
     "temp": "Temp",
