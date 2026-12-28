@@ -134,7 +134,7 @@ Off by default. With *Reduce Animation* on, the art holds still.
 
 ### Status bar
 
-<img alt="Status bar along the bottom, and as a floating pill" src="./docs/redux/status-bar.webp">
+<img alt="Status bar along the bottom, with the Memory Keeper buttons" src="./docs/redux/status-bar.webp">
 
 CPU, RAM, GPU load, VRAM, temperature, power and free disk at a glance, with small meters that turn amber and red. **Theme Settings → Alerts → Machine status** picks one place for it: the System card in the sidebar, a bar along the bottom of the page with the GPU's name, or a floating pill. The bar and the pill carry the Memory Keeper too: Free RAM, Free VRAM, Free VRAM+RAM, the VRAM mode, and the full Memory Keeper in a popover. You choose what it shows and the temperature that counts as hot. GPU load, temperature and power need an NVIDIA card (NVML).
 
@@ -159,6 +159,10 @@ A row under **Generate** (Theme Settings → Tools → Lab, each part can be tur
 - **Workbench**, for wide screens (over 1600 px): three columns, so nothing has to be switched to write the prompt. txt2img: **Prompt** | **Parameters** or **Extensions** | the result. img2img: the **input image** | the prompt over the parameters | the result, so before and after sit side by side. Narrower windows get Studio.
 - **Canvas**: the result fills the middle; the prompt and negative prompt sit side by side in a composer bar along the bottom with **Generate** beside them; the parameters are a drawer on the left that folds away to a thin strip.
 - **Portrait**, for a screen on its side or half a window: one column, prompt and **Generate** on top, the result under them, Parameters / Extensions below.
+
+<img alt="Canvas layout" src="./docs/redux/layout-canvas.webp">
+
+<img width="600" alt="The six layout presets in Theme Settings" src="./docs/redux/layout-presets.webp">
 
 Under the presets: the **width of the control column** in Studio and Workbench, the **gap between the columns**, and for Classic whether the result column **stays in view** while the settings scroll (as in the WebUI) or scrolls with the page.
 
