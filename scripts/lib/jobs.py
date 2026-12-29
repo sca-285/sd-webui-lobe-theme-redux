@@ -23,7 +23,7 @@ import time
 from collections import OrderedDict
 from pathlib import Path
 
-from scripts.lib import images
+from scripts.lib import images, lineage
 from scripts.lib.lobe_log import LobeLog
 
 MAX_JOBS = 30
@@ -90,6 +90,7 @@ def _on_started(task_id):
         with _lock:
             _job(str(task_id))["status"] = "running"
             _current = str(task_id)
+        lineage.reset()
 
 
 def _on_preview(image):
@@ -182,6 +183,10 @@ def _on_results(task_id, result):
             job["images"].append({"path": path, "infotext": str(caption or job["infotext"])})
     if not job["images"]:
         job["error"] = _last_error()
+        return
+    # what follows the images in the gallery (ControlNet maps, ...) has no infotext and no place in the lineage
+    total = min(len(gallery) - first, len(infotexts) - first) if len(infotexts) > first else len(gallery) - first
+    lineage.finished([{**i, "saved": i["path"] not in job["temp"]} for i in job["images"][:max(total, 0)]], total)
 
 
 def _on_finished(task_id):

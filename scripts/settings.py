@@ -56,10 +56,12 @@ def init_lobe(_: Any, app: FastAPI, **kwargs):
     api.create_api_route(app)
 
     # Pause / continue: the state hook goes in now, so a pause takes at the next step
-    from scripts.lib import jobs, pause
+    from scripts.lib import jobs, lineage, pause
     pause.install()
     # what each job made, for the Lab
     jobs.install()
+    # what each image was made from; the setting is read at each job, a missing one means on
+    lineage.install(lambda: (config.config or {}).get("labLineage", True) is not False)
 
 
 

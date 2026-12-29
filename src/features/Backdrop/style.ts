@@ -54,6 +54,79 @@ const pan = keyframes`
   }
 `;
 
+const sway = keyframes`
+  0%, 100% {
+    transform: translateX(-14%) skewX(var(--r)) scaleY(0.86);
+    opacity: 0.45;
+  }
+
+  35% {
+    transform: translateX(12%) skewX(calc(var(--r) * -0.6)) scaleY(1.06);
+    opacity: 0.95;
+  }
+
+  70% {
+    transform: translateX(26%) skewX(calc(var(--r) * 0.5)) scaleY(0.94);
+    opacity: 0.6;
+  }
+`;
+
+const twinkle = keyframes`
+  0%, 100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 1;
+  }
+`;
+
+const meteor = keyframes`
+  0%, 86% {
+    transform: rotate(-32deg) translateX(0);
+    opacity: 0;
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: rotate(-32deg) translateX(-900px);
+    opacity: 0;
+  }
+`;
+
+const ripple = keyframes`
+  0% {
+    transform: translate(-50%, -50%) scale(0.04);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  60% {
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+`;
+
+const fall = keyframes`
+  from {
+    transform: translateY(-260px);
+  }
+
+  to {
+    transform: translateY(100cqh);
+  }
+`;
+
 export const useStyles = createStyles(({ css, isDarkMode }) => {
   // the same strength reads stronger on a light page
   const base = isDarkMode ? 1 : 0.7;
@@ -151,6 +224,75 @@ export const useStyles = createStyles(({ css, isDarkMode }) => {
         mask-composite: intersect, add;
       }
 
+      /* ---- aurora: soft curtains hanging from the top, swaying */
+      .lobe-bd-curtain {
+        position: absolute;
+        top: -12%;
+        transform-origin: top;
+
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          color-mix(in srgb, var(--c) 75%, transparent) 30%,
+          color-mix(in srgb, var(--c) 35%, transparent) 62%,
+          transparent
+        );
+        filter: blur(34px);
+
+        animation: ${sway} var(--d, 24s) ease-in-out var(--delay, 0s) infinite;
+      }
+
+      /* ---- stars: three depths drifting and twinkling, a shooting star now and then */
+      &.lobe-bd-stars {
+        --bd-star: ${isDarkMode ? '#fff' : '#445'};
+
+        background:
+          radial-gradient(50% 60% at 78% 12%, color-mix(in srgb, var(--bd-1) 26%, transparent), transparent),
+          radial-gradient(45% 55% at 14% 84%, color-mix(in srgb, var(--bd-2) 18%, transparent), transparent);
+      }
+
+      .lobe-bd-twinkle {
+        animation: ${twinkle} var(--d, 8s) ease-in-out var(--delay, 0s) infinite;
+      }
+
+      .lobe-bd-meteor {
+        position: absolute;
+
+        width: 220px;
+        height: 3px;
+        border-radius: 2px;
+
+        background: linear-gradient(to right, color-mix(in srgb, var(--c) 60%, var(--bd-star)), transparent);
+
+        animation: ${meteor} var(--d, 14s) ease-in var(--delay, 0s) infinite;
+      }
+
+      /* ---- ripples: rings opening on still water */
+      .lobe-bd-ring {
+        position: absolute;
+        border: 2.5px solid var(--c);
+        border-radius: 50%;
+        box-shadow:
+          0 0 40px color-mix(in srgb, var(--c) 45%, transparent),
+          inset 0 0 60px color-mix(in srgb, var(--c) 32%, transparent);
+        animation: ${ripple} var(--d, 15s) cubic-bezier(0.2, 0.55, 0.5, 1) var(--delay, 0s) infinite;
+      }
+
+      /* ---- rain: thin streaks of light, near ones longer and faster */
+      &.lobe-bd-rain {
+        container-type: size;
+        background: linear-gradient(to top, color-mix(in srgb, var(--bd-1) 20%, transparent), transparent 55%);
+      }
+
+      .lobe-bd-drop {
+        position: absolute;
+        top: 0;
+        border-radius: 2px;
+        background: linear-gradient(to bottom, transparent, var(--c) 85%, color-mix(in srgb, var(--c) 40%, ${isDarkMode ? '#fff' : '#000'}));
+        filter: drop-shadow(0 0 5px var(--c));
+        animation: ${fall} var(--d, 9s) linear var(--delay, 0s) infinite;
+      }
+
       &.lobe-bd-waves,
       &.lobe-bd-abstract,
       &.lobe-bd-topo {
@@ -193,9 +335,13 @@ export const useStyles = createStyles(({ css, isDarkMode }) => {
       }
     `,
     still: css`
-      *,
-      & {
+      &:not(.lobe-bd-live) * {
         animation: none !important;
+      }
+
+      /* these look like nothing at their first frame: hold them where their delay puts them */
+      &.lobe-bd-live * {
+        animation-play-state: paused !important;
       }
     `,
   };

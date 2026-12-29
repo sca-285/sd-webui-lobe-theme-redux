@@ -26,9 +26,9 @@ export interface SizeToolsText {
   suggested: string;
 }
 
-type Ratio = [number, number];
+export type Ratio = [number, number];
 
-const RATIOS: Ratio[] = [
+export const RATIOS: Ratio[] = [
   [1, 1], [4, 5], [3, 4], [2, 3], [9, 16], [9, 21], [5, 4], [4, 3], [3, 2], [16, 9], [21, 9],
 ];
 const BASES = [512, 768, 1024, 1536];
@@ -120,15 +120,15 @@ const NAMED: [RegExp, Arch][] = [
 
 export const guessArch = (name: string): Arch => NAMED.find(([pattern]) => pattern.test(name))?.[1] ?? 'unknown';
 
-const autoBase = (arch: Arch) => (arch === 'sd' ? 512 : arch === 'sd2' ? 768 : arch === 'unknown' ? 0 : 1024);
+export const autoBase = (arch: Arch) => (arch === 'sd' ? 512 : arch === 'sd2' ? 768 : arch === 'unknown' ? 0 : 1024);
 
-const sliderStep = (tab: GenTab) => {
+export const sliderStep = (tab: GenTab) => {
   const range = $<HTMLInputElement>(`#${tab}_width input[type='range']`);
   const step = Number(range?.step || 8);
   return Number.isFinite(step) && step > 0 ? step : 8;
 };
 
-const sliderMax = (tab: GenTab) => Number($<HTMLInputElement>(`#${tab}_width input[type='range']`)?.max || 2048) || 2048;
+export const sliderMax = (tab: GenTab) => Number($<HTMLInputElement>(`#${tab}_width input[type='range']`)?.max || 2048) || 2048;
 
 /** A width and height of shape w:h with about base x base pixels, on the sliders' step. */
 export const sizeFor = ([rw, rh]: Ratio, base: number, step: number, max = 2048): [number, number] => {

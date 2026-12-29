@@ -10,8 +10,8 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { type HistoryEntry, historyApi } from '@/features/Tools/api';
-import { parseInfotext } from '@/scripts/webui';
 
+import { infotextDiff } from './diff';
 import { useLabResults } from './store';
 
 interface Pick {
@@ -225,19 +225,6 @@ const useStyles = createStyles(({ css, token }) => ({
   `,
 }));
 
-/** Prompt words as a set: split on commas and line breaks, weights kept. */
-const words = (prompt: string) =>
-  prompt
-    .split(/[\n,]/)
-    .map((w) => w.trim())
-    .filter(Boolean);
-
-const wordDiff = (a: string, b: string) => {
-  const wa = words(a);
-  const wb = words(b);
-  return { added: wb.filter((w) => !wa.includes(w)), removed: wa.filter((w) => !wb.includes(w)) };
-};
-
 /** Where to load a result from, best first: through the theme's server, as the gallery had it, its thumbnail. */
 const sourcesOf = (p: Pick) =>
   [
@@ -317,18 +304,7 @@ const CompareModal = memo<{ onClose: () => void; open: boolean }>(({ open, onClo
   const pb = picks.find((p) => p.key === b) || picks[0];
   const pa = picks.find((p) => p.key === a) || picks.find((p) => p !== pb);
 
-  const diff = useMemo(() => {
-    if (!pa || !pb) return;
-    const ia = parseInfotext(pa.infotext);
-    const ib = parseInfotext(pb.infotext);
-    const ma = new Map(ia.parameters);
-    const mb = new Map(ib.parameters);
-    const keys = [...new Set([...ma.keys(), ...mb.keys()])];
-    const params = keys
-      .filter((k) => ma.get(k) !== mb.get(k))
-      .map((k) => ({ a: ma.get(k) ?? '—', b: mb.get(k) ?? '—', key: k }));
-    return { negative: wordDiff(ia.negative, ib.negative), params, prompt: wordDiff(ia.prompt, ib.prompt) };
-  }, [pa, pb]);
+  const diff = useMemo(() => (pa && pb ? infotextDiff(pa.infotext, pb.infotext) : undefined), [pa, pb]);
 
   const move = (e: React.PointerEvent) => {
     const box = stage.current?.getBoundingClientRect();

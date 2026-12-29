@@ -6,6 +6,7 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 
 | Version | What it brought |
 | :-- | :-- |
+| [v1.14](#ltr-v114--react-19-advice-and-lineage) | React 19; settings that are not at their defaults, advice for the loaded model, image lineage; four moving backgrounds |
 | [v1.13.3](#ltr-v1133--prompt-box) | The prompt box keeps the height you drag, in every layout, and its coloured text sits exactly where you type |
 | [v1.13.2](#ltr-v1132--the-lab-reads-from-the-server) | A/B, timelapse and the queue take images, settings, previews and errors from the WebUI's server instead of the page |
 | [v1.13.1](#ltr-v1131--lab-fixes) | A/B, timelapse and the queue work on more setups (Neo with other extensions) |
@@ -25,6 +26,28 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 | [v1.1](#ltr-v11--aspect-ratios-and-image-buttons) | Aspect ratios and suggested settings, image buttons under Generate |
 | [v1.0](#ltr-v10--redux-begins) | Forge, Neo and reForge; tab bar, command palette, history, presets, LoRA tools, offline assets |
 | [Lobe Theme](#lobe-theme-original) | The original changelog, up to 3.5.4 |
+
+### LTR v1.14 · React 19, advice and lineage
+
+Restart the WebUI after this update: image lineage is recorded by the server.
+
+#### ✨ Features
+
+- **Changed settings.** A dot marks every parameter that is not at its default, extensions' too; click it to go back. A closed section shows how many it holds, and the **Changed** button under Generate lists them all, with a reset for one or for all. The defaults are what the page shows after loading, and follow Forge's and Neo's UI preset. Multi-select dropdowns are not covered.
+- **Advice for the model.** Under Generate, settings that do not suit the loaded model's family: a size far from the one it was trained at, CFG on distilled and fast models, too few or too many steps, a Karras schedule on flow models, hires denoising that blurs or redraws. One click sets a value that fits; each can be hidden per family.
+- **Image lineage.** Which image each result was made from (img2img, inpaint, hires fix on a finished image, Extras) as a tree, with what changed at each step. Images are recognised by their picture, so it works however they were sent and across restarts. Kept in `lobe_data/lineage.sqlite3`: thumbnails and settings, never copies of images. It starts with the images made after this update.
+- **Four moving backgrounds** (Theme Settings → Effects): Aurora, Starfield, Ripples and Light rain. Point at a card to see it move.
+
+#### 🐛 Fixes
+
+- Forge Neo's UI preset was not recognised under the names it shows ("SD1", "Z-Image"), so suggested settings and LoRA compatibility could miss the family.
+- Choosing a sampler, schedule type or checkpoint from the theme did nothing on Gradio 6 (reForge).
+- A "×" inside a text no longer turns into a large close icon.
+
+#### 🔧 Under the hood
+
+- React 18.3 → 19.3. antd and Lobe UI stay as they were.
+- The test workflow failed since v1.9 because the coverage tool (1.6) did not match the test runner (1.2); they match now.
 
 ### LTR v1.13.3 · Prompt box
 

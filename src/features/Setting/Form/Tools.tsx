@@ -56,7 +56,10 @@ const SettingForm = memo(() => {
     () => ({
       children: [
         ['labOom', 'oom'],
+        ['labAdvice', 'advice'],
+        ['labChanged', 'changed'],
         ['labCompare', 'compare'],
+        ['labLineage', 'lineage'],
         ['labTimelapse', 'timelapse'],
         ['labQueue', 'queue'],
       ].map(([name, key]) => ({

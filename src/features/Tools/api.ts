@@ -84,6 +84,30 @@ export const jobsApi = {
   },
 };
 
+/** An image in the lineage (scripts/lib/lineage.py). */
+export interface LineageNode {
+  /** its file is still where it was saved */
+  file: boolean;
+  height: number;
+  id: number;
+  infotext: string;
+  kind: 'txt2img' | 'img2img' | 'hires' | 'extras' | 'source';
+  parent: number | null;
+  /** has a parent or children (only in the list of recent ones) */
+  related?: boolean;
+  time: number;
+  width: number;
+}
+
+export const lineageApi = {
+  clear: () => json<{ deleted: number }>('/lobe/lineage', { method: 'DELETE' }),
+  /** the first ancestor, then everything that came from it, nearest first */
+  family: (id: number) => json<{ items: LineageNode[] }>(`/lobe/lineage/${id}`).then((r) => r.items),
+  imageUrl: (id: number) => `/lobe/lineage/${id}/image`,
+  recent: () => json<{ items: LineageNode[] }>('/lobe/lineage').then((r) => r.items),
+  thumbUrl: (id: number) => `/lobe/lineage/${id}/thumb`,
+};
+
 export const historyApi = {
   add: (entry: { images: { thumb?: string; url: string }[]; infotext: string; tab: string; time: number }) =>
     json<HistoryEntry>('/lobe/history', { body: JSON.stringify(entry), method: 'POST' }),

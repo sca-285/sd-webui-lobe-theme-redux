@@ -24,7 +24,7 @@ export const ARCH_LABEL: Record<Arch, string> = {
 let loraPromise: Promise<Map<string, LoraInfo>> | undefined;
 
 // names an older theme server used for the same families
-const LEGACY_ARCH: Record<string, Arch> = { sd1: 'sd', sdxl: 'xl' };
+const LEGACY_ARCH: Record<string, Arch> = { qwen21: 'qwen', sd1: 'sd', sdxl: 'xl' };
 
 /** A family name from the server, in the names used here ('unknown' if not one of them). */
 export const normalizeArch = (value: unknown): Arch => {
@@ -105,7 +105,15 @@ export const weightOf = (name: string) => lists?.weights[name] ?? defaultWeight(
 export const formatWeight = (weight: number) => String(Math.round(weight * 100) / 100);
 
 
-const PRESETS = new Set<string>(Object.keys(ARCH_LABEL).filter((key) => key !== 'unknown'));
+/** Preset names and the labels they are shown under, lower case. */
+const PRESET_LABELS = new Map<string, Arch>(
+  (Object.entries(ARCH_LABEL) as [Arch, string][])
+    .filter(([key]) => key !== 'unknown')
+    .flatMap(([key, label]) => [
+      [key, key],
+      [label.toLowerCase(), key],
+    ]),
+);
 
 /** Forge's "UI Preset" (a dropdown in Neo, radio buttons in Forge), if there is one. */
 export const presetValue = () =>
@@ -119,8 +127,10 @@ export const presetValue = () =>
 
 /** Model family of what is loaded now (Forge's UI preset first, then the server). */
 export const currentArch = async(): Promise<Arch> => {
-  const preset = presetValue();
-  if (PRESETS.has(preset)) return preset as Arch;
+  // Neo shows "SD1" and "Z-Image" for the presets sd and zit
+  const shown = presetValue();
+  const preset = PRESET_LABELS.get(LEGACY_ARCH[shown] ?? shown);
+  if (preset) return preset;
   const model = await getModel();
   return normalizeArch(model.arch);
 };

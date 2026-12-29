@@ -11,7 +11,7 @@ from scripts.lib.prompt import LobePrompt
 from scripts.lib.locale import LobeLocale
 from scripts.lib.lobe_log import LobeLog
 from scripts.lib.store import LobeStore
-from scripts.lib import choices, images, jobs, loras, pause, system
+from scripts.lib import choices, images, jobs, lineage, loras, pause, system
 
 ASSETS_FOLDER = (Path(__file__).parent.parent.parent / "assets").resolve()
 # not every Python registers these, and browsers want the right type for fonts
@@ -138,6 +138,34 @@ class LobeApi:
             if data is None:
                 return JSONResponse({"error": "not found"}, status_code=404)
             return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
+
+        # ---------------------------------------------------------- lineage
+
+        @app.get("/lobe/lineage")
+        def lobe_lineage_recent(limit: int = 60):
+            return JSONResponse(lineage.recent(limit), headers={"Cache-Control": "no-store"})
+
+        @app.delete("/lobe/lineage")
+        def lobe_lineage_clear():
+            return {"deleted": lineage.clear()}
+
+        @app.get("/lobe/lineage/{node_id}")
+        def lobe_lineage_family(node_id: int):
+            return JSONResponse(lineage.family(node_id), headers={"Cache-Control": "no-store"})
+
+        @app.get("/lobe/lineage/{node_id}/thumb")
+        def lobe_lineage_thumb(node_id: int):
+            data = lineage.thumb(node_id)
+            if data is None:
+                return JSONResponse({"error": "not found"}, status_code=404)
+            return Response(content=data, media_type="image/webp", headers={"Cache-Control": "private, max-age=86400"})
+
+        @app.get("/lobe/lineage/{node_id}/image")
+        def lobe_lineage_image(node_id: int):
+            path = lineage.image_path(node_id)
+            if path is None:
+                return JSONResponse({"error": "not found"}, status_code=404)
+            return FileResponse(path, headers={"Cache-Control": "private, max-age=3600"})
 
         # ---------------------------------------------------------- user data
 

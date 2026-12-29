@@ -82,11 +82,11 @@ const optionText = (li: Element) => (li.textContent || '').replace('✓', '').tr
 
 /**
  * Pick an entry in a Gradio dropdown by its label: open it, filter to the
- * label, press the matching option. Works on Gradio 3 and 4 (Gradio 4 puts a
+ * label, press the matching option. Works on Gradio 3 to 6 (from 4 on there is a
  * "✓" in front of the selected option's text).
  */
-export const setDropdown = async(id: string, label: string): Promise<boolean> => {
-  const root = $(`#${id}`);
+export const setDropdown = async(target: string | HTMLElement, label: string): Promise<boolean> => {
+  const root = typeof target === 'string' ? $(`#${target}`) : target;
   const input = root?.querySelector('input') as HTMLInputElement | null;
   if (!root || !input) return false;
   input.focus();
@@ -94,8 +94,10 @@ export const setDropdown = async(id: string, label: string): Promise<boolean> =>
   input.value = label;
   input.dispatchEvent(new Event('input', { bubbles: true }));
   await sleep(120);
-  const scope: ParentNode = root.querySelector('ul.options') ? root : document;
-  const options = [...scope.querySelectorAll('ul.options li')];
+  // Gradio 3 to 5: ul.options; Gradio 6: ul[role=listbox]
+  const LIST = 'ul.options, ul[role=listbox]';
+  const lists = root.querySelector(LIST) ? root.querySelectorAll(LIST) : document.querySelectorAll(LIST);
+  const options = [...lists].flatMap((list) => [...list.querySelectorAll('li')]);
   const option = options.find((li) => optionText(li) === label) ||
     options.find((li) => optionText(li).toLowerCase() === label.toLowerCase());
   if (!option) {

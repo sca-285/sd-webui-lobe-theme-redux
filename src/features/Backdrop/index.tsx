@@ -29,8 +29,15 @@ export const BACKDROP_ARTS: BackdropArt[] = [
   'bulbs',
   'abstract',
   'topo',
+  'aurora',
+  'stars',
+  'ripples',
+  'rain',
   'none',
 ];
+
+/** Arts that are about their motion: the settings card plays them under the pointer. */
+export const LIVE_ARTS = new Set<BackdropArt>(['aurora', 'stars', 'ripples', 'rain']);
 
 /** A fixed pseudo-random sequence, so the art is the same on every load. */
 const seeded = (seed: number) => {
@@ -229,6 +236,134 @@ const Mesh = () => (
   </>
 );
 
+// ---- the moving ones: only transform and opacity change, so the page is never repainted
+
+const Aurora = () => (
+  <>
+    {[
+      { c: 1, d: 19, h: 78, l: 2, r: -14, w: 20 },
+      { c: 2, d: 26, h: 92, l: 18, r: 9, w: 24 },
+      { c: 3, d: 22, h: 70, l: 38, r: -7, w: 18 },
+      { c: 1, d: 29, h: 88, l: 53, r: 12, w: 26 },
+      { c: 4, d: 24, h: 74, l: 74, r: -10, w: 20 },
+      { c: 2, d: 33, h: 60, l: 86, r: 6, w: 18 },
+    ].map((b, i) => (
+      <span
+        className="lobe-bd-curtain"
+        key={i}
+        style={
+          {
+            '--c': `var(--bd-${b.c})`,
+            '--d': `${b.d}s`,
+            '--delay': `${-b.d * 0.17 * (i + 1)}s`,
+            '--r': `${b.r}deg`,
+            'height': `${b.h}%`,
+            'left': `${b.l}%`,
+            'width': `${b.w}%`,
+          } as CSSProperties
+        }
+      />
+    ))}
+  </>
+);
+
+const Stars = () => {
+  const rnd = seeded(47);
+  const layers = [
+    { d: 5, n: 110, r: 1.5, t: 300 },
+    { d: 8, n: 60, r: 2.3, t: 210 },
+    { d: 11, n: 24, r: 3.4, t: 150 },
+  ].map((l) => ({
+    ...l,
+    stars: Array.from({ length: l.n }, () => ({ c: 1 + Math.floor(rnd() * 4), r: l.r * (0.7 + rnd() * 0.6), x: rnd() * W, y: rnd() * H })),
+  }));
+  return (
+    <>
+      {layers.map((l, i) => (
+        <svg className="lobe-bd-twinkle" key={i} preserveAspectRatio="xMidYMid slice" style={{ '--d': `${l.d}s`, '--delay': `${-l.d * 0.3 * i}s` } as CSSProperties} viewBox={`0 0 ${W} ${H}`}>
+          {/* drawn twice, a width apart: the drift by one width has no seam */}
+          <g className="lobe-bd-drift" style={{ '--d': `${l.t}s`, '--x': `-${W}px` } as CSSProperties}>
+            {[0, W].map((dx) =>
+              l.stars.map((s, k) => (
+                <circle cx={(s.x + dx).toFixed(1)} cy={s.y.toFixed(1)} fill={`color-mix(in srgb, var(--bd-${s.c}) 55%, var(--bd-star))`} key={`${dx}-${k}`} r={s.r.toFixed(2)} />
+              )),
+            )}
+          </g>
+        </svg>
+      ))}
+      {[
+        { c: 1, d: 11, x: 62, y: 6 },
+        { c: 2, d: 17, x: 88, y: 24 },
+        { c: 3, d: 23, x: 36, y: 12 },
+      ].map((m, i) => (
+        <span
+          className="lobe-bd-meteor"
+          key={i}
+          style={{ '--c': `var(--bd-${m.c})`, '--d': `${m.d}s`, '--delay': `${-m.d * 0.9 + i * 2}s`, 'left': `${m.x}%`, 'top': `${m.y}%` } as CSSProperties}
+        />
+      ))}
+    </>
+  );
+};
+
+const Ripples = () => (
+  <>
+    {[
+      { c: 1, d: 13, s: 900, x: 76, y: 28 },
+      { c: 2, d: 17, s: 720, x: 18, y: 70 },
+      { c: 3, d: 15, s: 560, x: 46, y: 92 },
+      { c: 4, d: 19, s: 480, x: 30, y: 12 },
+    ].flatMap((p, i) =>
+      Array.from({ length: 4 }, (_, k) => (
+        <span
+          className="lobe-bd-ring"
+          key={`${i}-${k}`}
+          style={
+            {
+              '--c': `var(--bd-${p.c})`,
+              '--d': `${p.d}s`,
+              '--delay': `${(-p.d * (k / 4) - i * 1.7).toFixed(1)}s`,
+              'height': p.s,
+              'left': `${p.x}%`,
+              'top': `${p.y}%`,
+              'width': p.s,
+            } as CSSProperties
+          }
+        />
+      )),
+    )}
+  </>
+);
+
+const Rain = () => {
+  const rnd = seeded(83);
+  return (
+    <>
+      {Array.from({ length: 52 }, (_, i) => {
+        const near = rnd();
+        const d = 14 - near * 8;
+        return (
+          <span
+            className="lobe-bd-drop"
+            key={i}
+            style={
+              {
+                '--c': `var(--bd-${(i % 4) + 1})`,
+                '--d': `${d.toFixed(1)}s`,
+                '--delay': `${(-d * rnd()).toFixed(1)}s`,
+                'height': 90 + near * 150,
+                'left': `${(((i + rnd() * 0.8) / 52) * 100).toFixed(1)}%`,
+                'opacity': 0.5 + near * 0.5,
+                'width': 1.6 + near * 2,
+              } as CSSProperties
+            }
+          />
+        );
+      })}
+    </>
+  );
+};
+
 interface BackdropProps {
   art: BackdropArt;
   colors: string[];
@@ -253,7 +388,7 @@ export const BackdropLayer = memo<BackdropProps>(({ art, colors, motion, preview
   return (
     <div
       aria-hidden
-      className={cx(styles.layer, preview && styles.preview, !motion && styles.still, `lobe-bd-${art}`)}
+      className={cx(styles.layer, preview && styles.preview, LIVE_ARTS.has(art) && 'lobe-bd-live', !motion && styles.still, `lobe-bd-${art}`)}
       data-lobe-backdrop={art}
       style={vars}
     >
@@ -264,6 +399,10 @@ export const BackdropLayer = memo<BackdropProps>(({ art, colors, motion, preview
       {art === 'bulbs' && <Bulbs />}
       {art === 'abstract' && <Abstract />}
       {art === 'topo' && <Topo />}
+      {art === 'aurora' && <Aurora />}
+      {art === 'stars' && <Stars />}
+      {art === 'ripples' && <Ripples />}
+      {art === 'rain' && <Rain />}
     </div>
   );
 });

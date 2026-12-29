@@ -24,7 +24,7 @@ export interface BusEvents {
   'gen:start': { gallery?: HTMLElement | null; id: string; tab: GenTab | string };
   'history:added': HistoryEntry;
   'open:history': undefined;
-  'open:lab': { tool: 'compare' | 'timelapse' | 'queue' };
+  'open:lab': { tool: 'compare' | 'timelapse' | 'queue' | 'lineage' };
   'open:palette': undefined;
   'open:presets': undefined;
   'open:settings': undefined;

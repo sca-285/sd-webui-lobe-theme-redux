@@ -40,8 +40,10 @@ import {
   X,
 } from 'lucide-static';
 
-const replaceIcon = (element: HTMLElement, emoji: string[], svg: string, size: number) => {
+/** `alone`: only when the symbol is all there is, not a sign in a text ("832 × 1216") */
+const replaceIcon = (element: HTMLElement, emoji: string[], svg: string, size: number, alone = false) => {
   if (!element?.textContent || !svg) return;
+  if (alone && !emoji.includes(element.textContent.trim())) return;
   for (const e of emoji) {
     if (element?.textContent?.includes(e)) {
       element.innerHTML = svg
@@ -87,10 +89,10 @@ const replaceAll = () => {
   }
 
   for (const span of document.querySelectorAll('span')) {
-    replaceIcon(span, ['⤡'], Maximize, 36);
-    replaceIcon(span, ['⊞'], Grid2x2, 36);
-    replaceIcon(span, ['🖫'], Download, 36);
-    replaceIcon(span, ['×'], X, 36);
+    replaceIcon(span, ['⤡'], Maximize, 36, true);
+    replaceIcon(span, ['⊞'], Grid2x2, 36, true);
+    replaceIcon(span, ['🖫'], Download, 36, true);
+    replaceIcon(span, ['×'], X, 36, true);
   }
 
   for (const a of document.querySelectorAll('a')) {

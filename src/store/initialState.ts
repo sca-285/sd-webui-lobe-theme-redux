@@ -6,7 +6,7 @@ import type { I18n } from '@/types';
 
 export interface WebuiSetting {
   accordionMode: 'free' | 'single';
-  backdropArt: 'glow' | 'mesh' | 'dots' | 'grid' | 'waves' | 'bulbs' | 'abstract' | 'topo' | 'none';
+  backdropArt: 'glow' | 'mesh' | 'dots' | 'grid' | 'waves' | 'bulbs' | 'abstract' | 'topo' | 'aurora' | 'stars' | 'ripples' | 'rain' | 'none';
   backdropMotion: boolean;
   backdropPalette: 'theme' | 'spectrum' | 'mono';
   backdropStrength: number;
@@ -43,8 +43,11 @@ export interface WebuiSetting {
   i18n: I18n;
   /** SVG icon stroke width (lucide icons, the swapped WebUI buttons) */
   iconStroke: number;
-  /** Lab: A/B compare, timelapse, variant queue, VRAM guess */
+  /** Lab: advice, changed settings, A/B compare, lineage, VRAM guess, variant queue, timelapse */
+  labAdvice: boolean;
+  labChanged: boolean;
   labCompare: boolean;
+  labLineage: boolean;
   labOom: boolean;
   labQueue: boolean;
   labTimelapse: boolean;
@@ -173,7 +176,10 @@ export const DEFAULT_SETTING: WebuiSetting = {
   fontWeight: 400,
   i18n: 'en_US',
   iconStroke: 2,
+  labAdvice: true,
+  labChanged: true,
   labCompare: true,
+  labLineage: true,
   labOom: true,
   labQueue: true,
   labTimelapse: true,

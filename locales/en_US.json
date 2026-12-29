@@ -651,9 +651,13 @@
       "bulbs": "Glow bulbs",
       "abstract": "Abstract",
       "topo": "Contours",
+      "aurora": "Aurora",
+      "stars": "Starfield",
+      "ripples": "Ripples",
+      "rain": "Light rain",
       "none": "None",
       "title": "Background art",
-      "desc": "A quiet picture behind the whole interface (not the start-up splash). Glow is the theme's usual soft light at the top; the rest fill the page and drift slowly. Panels stay readable; with Glass surfaces it shows through them"
+      "desc": "A quiet picture behind the whole interface (not the start-up splash). Glow is the theme's usual soft light at the top; the rest fill the page and drift slowly. Panels stay readable; with Glass surfaces it shows through them. Aurora, Starfield, Ripples and Light rain are about their motion: point at a card to see it move."
     },
     "backdropPalette": {
       "title": "Art colours",
@@ -686,6 +690,18 @@
       "queue": {
         "title": "Variant queue",
         "desc": "Queue variants of the current settings (seeds, CFG, steps, sampler, LoRA weight, prompt additions) and run them one after the other"
+      },
+      "advice": {
+        "title": "Advice for the model",
+        "desc": "Points out settings that do not suit the loaded model's family (size, CFG, steps, schedule, hires denoising) under Generate; one click sets a value that does. Hide any you do not want"
+      },
+      "changed": {
+        "title": "Changed settings",
+        "desc": "A dot on every setting that is not at its default (click it to go back), a count on closed sections, and one list of them all under Generate"
+      },
+      "lineage": {
+        "title": "Image lineage",
+        "desc": "Which image each result was made from (img2img, inpaint, hires fix, Extras), as a tree with what changed at each step. Keeps thumbnails and settings in lobe_data, never copies of images"
       }
     }
   },
@@ -826,7 +842,8 @@
       "pause": "Pause / continue generation",
       "labCompare": "A/B compare",
       "labTimelapse": "Timelapse",
-      "labQueue": "Variant queue"
+      "labQueue": "Variant queue",
+      "labLineage": "Image lineage"
     },
     "history": {
       "title": "Generation history",
@@ -1019,6 +1036,90 @@
       "finished": "Queue finished",
       "summary": "{{done}} done, {{failed}} failed"
     },
-    "restart": "The server part of this update is not loaded yet: restart the WebUI completely, then reload this page."
+    "restart": "The server part of this update is not loaded yet: restart the WebUI completely, then reload this page.",
+    "advice": {
+      "hide": "Do not show this for this model family again",
+      "sizeSmall": {
+        "text": "Size → {{width}} × {{height}}",
+        "why": "{{now}} is far below the {{base}} × {{base}} this family was trained at: details and faces come out poor. Click for the nearest trained size, and enlarge with hires fix."
+      },
+      "sizeLarge": {
+        "text": "Size → {{width}} × {{height}}",
+        "why": "{{now}} is far above the {{base}} × {{base}} this family was trained at: bodies and subjects tend to repeat. Click for the nearest trained size, and enlarge with hires fix."
+      },
+      "cfgFast": {
+        "text": "CFG {{now}} → {{cfg}}",
+        "why": "A Lightning, Turbo, Hyper, LCM or DMD2 checkpoint or LoRA: a CFG of {{now}} burns the image."
+      },
+      "cfgLow": {
+        "text": "CFG {{now}} → {{cfg}}",
+        "why": "Below CFG 2 this family hardly follows the prompt, unless the checkpoint is a fast (Lightning, Turbo, ...) merge."
+      },
+      "cfgHigh": {
+        "text": "CFG {{now}} → {{cfg}}",
+        "why": "A CFG of {{now}} oversaturates and burns details with this family."
+      },
+      "cfgDistilled": {
+        "text": "CFG {{now}} → 1",
+        "why": "This family has its guidance built in: a CFG above 1 takes twice the time and often burns. Use Distilled CFG instead, where there is one."
+      },
+      "stepsFew": {
+        "text": "Steps {{now}} → {{steps}}",
+        "why": "{{now}} steps are too few for this model, unless it is a fast (Lightning, Turbo, ...) merge: the image stays unfinished."
+      },
+      "stepsMany": {
+        "text": "Steps {{now}} → {{steps}}",
+        "why": "A fast checkpoint or LoRA is done in a few steps; {{now}} only take longer and can make it worse."
+      },
+      "scheduler": {
+        "text": "Schedule → {{scheduler}}",
+        "why": "{{now}} is made for SD and SDXL. This family (flow matching) wants Simple, Beta or Normal."
+      },
+      "negative": {
+        "text": "Negative prompt has no effect",
+        "why": "At CFG 1 the negative prompt is not used at all."
+      },
+      "hiresLatent": {
+        "text": "Hires denoise {{now}} → {{denoise}}",
+        "why": "Latent upscalers leave a blur below a denoising strength of about 0.5."
+      },
+      "hiresHigh": {
+        "text": "Hires denoise {{now}} → {{denoise}}",
+        "why": "Above about 0.65 the hires pass redraws the picture: extra limbs and faces."
+      }
+    },
+    "changed": {
+      "button": "Changed",
+      "tip": "Settings that are not at their defaults",
+      "title": "Changed settings",
+      "empty": "Every setting is at its default",
+      "resetAll": "Reset all",
+      "reset": "Back to the default",
+      "reveal": "Show it",
+      "dot": "Default: {{value}}. Click to go back to it",
+      "on": "on",
+      "off": "off"
+    },
+    "lineage": {
+      "button": "Lineage",
+      "tip": "Which image this one was made from, and what changed",
+      "title": "Image lineage",
+      "empty": "Nothing recorded yet. Images made from now on appear here, linked to the image they came from.",
+      "kind": {
+        "txt2img": "txt2img",
+        "img2img": "img2img",
+        "hires": "Hires fix",
+        "extras": "Extras",
+        "source": "Source image"
+      },
+      "source": "Brought in from outside: the theme has not seen how it was made.",
+      "gone": "The file was moved, deleted or never saved; this is the kept thumbnail.",
+      "reuse": "Use its settings",
+      "open": "Open image",
+      "changes": "Changed from its parent",
+      "clear": "Clear",
+      "clearConfirm": "Forget the whole lineage?",
+      "clearHint": "The images on disk are kept."
+    }
   }
 }

@@ -1,6 +1,9 @@
 /**
  * The Lab: tools around generating rather than the look of the page.
  *   VRAM guess   before Generate, whether the next job is likely to run out of VRAM
+ *   Advice       settings that do not suit the loaded model, with one that does
+ *   Changed      which settings are not at their defaults, and putting them back
+ *   Lineage      which image each result was made from
  *   A/B compare  two results with a slider, and what differs in their settings
  *   Timelapse    a job's live previews, played and saved as GIF or WebM
  *   Queue        variants of the current settings, run one after the other
@@ -17,10 +20,12 @@ import { playSound } from '@/features/Tools/sound';
 import { $, type GenTab } from '@/scripts/webui';
 import { selectors, useAppStore } from '@/store';
 
+import { CHANGED_CSS, watchDefaults } from './changed';
 import Row, { type LabFlags } from './Row';
 import { startLabCapture } from './store';
 
 const CompareModal = lazy(() => import('./CompareModal'));
+const LineageModal = lazy(() => import('./LineageModal'));
 const TimelapseModal = lazy(() => import('./TimelapseModal'));
 const QueueModal = lazy(() => import('./QueueModal'));
 
@@ -31,7 +36,7 @@ const CSS = `
 .${ROW_CLASS} { width: 100%; flex: none !important; }
 /* the VRAM guess says this job will likely run out of memory */
 .lobe-oom-danger { box-shadow: 0 0 0 2px var(--lobe-oom, #ff4d4f) inset !important; }
-`;
+${CHANGED_CSS}`;
 
 /** Where the row goes: after the image buttons when they sit under Generate, else after the Generate box. */
 const place = (tab: GenTab, host: HTMLElement) => {
@@ -42,7 +47,7 @@ const place = (tab: GenTab, host: HTMLElement) => {
   return true;
 };
 
-type Tool = 'compare' | 'timelapse' | 'queue';
+type Tool = 'compare' | 'lineage' | 'timelapse' | 'queue';
 
 const Lab = memo<{ flags: LabFlags }>(({ flags }) => {
   const { t } = useTranslation();
@@ -51,7 +56,11 @@ const Lab = memo<{ flags: LabFlags }>(({ flags }) => {
   const [open, setOpen] = useState<Tool>();
   const [loaded, setLoaded] = useState<Set<Tool>>(new Set());
   const [toast, holder] = notification.useNotification({ placement: 'bottomRight' });
-  const any = flags.compare || flags.oom || flags.queue || flags.timelapse;
+  const any = Object.values(flags).some(Boolean);
+
+  useEffect(() => {
+    if (flags.changed) watchDefaults();
+  }, [flags.changed]);
 
   useEffect(() => (flags.compare || flags.timelapse ? startLabCapture() : undefined), [flags.compare, flags.timelapse]);
 
@@ -117,6 +126,7 @@ const Lab = memo<{ flags: LabFlags }>(({ flags }) => {
       {TABS.map((tab) => hosts[tab] && createPortal(<Row flags={flags} tab={tab} />, hosts[tab]!, tab))}
       <Suspense fallback={null}>
         {loaded.has('compare') && <CompareModal onClose={close} open={open === 'compare'} />}
+        {loaded.has('lineage') && <LineageModal onClose={close} open={open === 'lineage'} />}
         {loaded.has('timelapse') && <TimelapseModal onClose={close} open={open === 'timelapse'} />}
         {loaded.has('queue') && <QueueModal onClose={close} onDone={onQueueDone} open={open === 'queue'} />}
       </Suspense>

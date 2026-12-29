@@ -1,10 +1,10 @@
 /**
  * The Lab's row under Generate: the VRAM guess for the next job, and the
- * buttons that open A/B compare, the timelapse and the variant queue.
+ * buttons that open its tools, and advice for the loaded model.
  */
 import { Button, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';
-import { Film, GitCompareArrows, ListOrdered } from 'lucide-react';
+import { Film, GitCompareArrows, ListOrdered, Network } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,6 +12,7 @@ import { type Arch, getModel } from '@/features/Tools/api';
 import { bus } from '@/features/Tools/bus';
 import { $, type GenTab } from '@/scripts/webui';
 
+import { AdviceChips, ChangedButton } from './Helpers';
 import { type Estimate, estimate, readPasses } from './estimate';
 import { useQueue } from './queue';
 
@@ -194,7 +195,10 @@ const OomBadge = memo<{ tab: GenTab }>(({ tab }) => {
 });
 
 export interface LabFlags {
+  advice: boolean;
+  changed: boolean;
   compare: boolean;
+  lineage: boolean;
   oom: boolean;
   queue: boolean;
   timelapse: boolean;
@@ -208,9 +212,15 @@ const Row = memo<{ flags: LabFlags; tab: GenTab }>(({ flags, tab }) => {
   return (
     <div className={styles.row}>
       {flags.oom && <OomBadge tab={tab} />}
+      {flags.changed && <ChangedButton tab={tab} />}
       {flags.compare && (
         <Button icon={<GitCompareArrows size={13} />} onClick={() => bus.emit('open:lab', { tool: 'compare' })} size={'small'} title={t('lab.compare.tip')}>
           A/B
+        </Button>
+      )}
+      {flags.lineage && (
+        <Button icon={<Network size={13} />} onClick={() => bus.emit('open:lab', { tool: 'lineage' })} size={'small'} title={t('lab.lineage.tip')}>
+          {t('lab.lineage.button')}
         </Button>
       )}
       {flags.timelapse && (
@@ -230,6 +240,7 @@ const Row = memo<{ flags: LabFlags; tab: GenTab }>(({ flags, tab }) => {
           {left ? ` · ${q.running ? `${q.index + 1}/${q.jobs.length}` : left}` : ''}
         </Button>
       )}
+      {flags.advice && <AdviceChips tab={tab} />}
     </div>
   );
 });

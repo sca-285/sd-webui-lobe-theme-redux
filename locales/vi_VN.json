@@ -651,9 +651,13 @@
       "bulbs": "Bóng đèn sáng",
       "abstract": "Trừu tượng",
       "topo": "Đường đồng mức",
+      "aurora": "Cực quang",
+      "stars": "Trời sao",
+      "ripples": "Gợn nước",
+      "rain": "Mưa ánh sáng",
       "none": "Không",
       "title": "Hình nền chìm",
-      "desc": "Một hình nền nhẹ phía sau toàn bộ giao diện (không phải splash lúc khởi động). Quầng sáng là ánh sáng mờ quen thuộc ở phía trên; các kiểu còn lại phủ cả trang và trôi chậm. Các panel vẫn dễ đọc; với bề mặt Glass thì hình nền lộ qua panel"
+      "desc": "Một hình nền nhẹ phía sau toàn bộ giao diện (không phải splash lúc khởi động). Quầng sáng là ánh sáng mờ quen thuộc ở phía trên; các kiểu còn lại phủ cả trang và trôi chậm. Các panel vẫn dễ đọc; với bề mặt Glass thì hình nền lộ qua panel. Cực quang, Trời sao, Gợn nước và Mưa ánh sáng là các kiểu chuyển động: rê chuột vào thẻ để xem."
     },
     "backdropPalette": {
       "title": "Màu hình nền",
@@ -686,6 +690,18 @@
       "queue": {
         "title": "Hàng đợi biến thể",
         "desc": "Xếp hàng biến thể của cài đặt hiện tại (seed, CFG, steps, sampler, trọng số LoRA, thêm chữ vào prompt) và chạy lần lượt"
+      },
+      "advice": {
+        "title": "Gợi ý theo model",
+        "desc": "Chỉ ra thông số không hợp với họ model đang nạp (kích thước, CFG, số bước, schedule, denoise của hires) ngay dưới Generate; bấm một cái là đặt giá trị hợp hơn. Ẩn được gợi ý nào bạn không muốn"
+      },
+      "changed": {
+        "title": "Thông số đã đổi",
+        "desc": "Một chấm ở mỗi thông số khác mặc định (bấm để trả về), số đếm trên mục đang đóng, và danh sách tất cả ở dưới Generate"
+      },
+      "lineage": {
+        "title": "Gia phả ảnh",
+        "desc": "Mỗi ảnh được tạo từ ảnh nào (img2img, inpaint, hires fix, Extras), vẽ thành cây kèm những gì đã đổi ở từng bước. Chỉ lưu ảnh thu nhỏ và thông số trong lobe_data, không sao chép ảnh"
       }
     }
   },
@@ -826,7 +842,8 @@
       "pause": "Tạm dừng / tiếp tục tạo ảnh",
       "labCompare": "So sánh A/B",
       "labTimelapse": "Timelapse",
-      "labQueue": "Hàng đợi biến thể"
+      "labQueue": "Hàng đợi biến thể",
+      "labLineage": "Gia phả ảnh"
     },
     "history": {
       "title": "Lịch sử tạo ảnh",
@@ -1019,6 +1036,90 @@
       "finished": "Hàng đợi đã chạy xong",
       "summary": "{{done}} xong, {{failed}} lỗi"
     },
-    "restart": "Phần server của bản cập nhật này chưa chạy: hãy tắt hẳn WebUI, mở lại, rồi tải lại trang này."
+    "restart": "Phần server của bản cập nhật này chưa chạy: hãy tắt hẳn WebUI, mở lại, rồi tải lại trang này.",
+    "advice": {
+      "hide": "Không hiện gợi ý này cho họ model này nữa",
+      "sizeSmall": {
+        "text": "Kích thước → {{width}} × {{height}}",
+        "why": "{{now}} nhỏ hơn nhiều so với {{base}} × {{base}} mà họ model này được huấn luyện: chi tiết và khuôn mặt sẽ kém. Bấm để dùng cỡ gần nhất, rồi phóng to bằng hires fix."
+      },
+      "sizeLarge": {
+        "text": "Kích thước → {{width}} × {{height}}",
+        "why": "{{now}} lớn hơn nhiều so với {{base}} × {{base}} mà họ model này được huấn luyện: cơ thể và nhân vật dễ bị lặp. Bấm để dùng cỡ gần nhất, rồi phóng to bằng hires fix."
+      },
+      "cfgFast": {
+        "text": "CFG {{now}} → {{cfg}}",
+        "why": "Checkpoint hoặc LoRA loại Lightning, Turbo, Hyper, LCM hay DMD2: CFG {{now}} sẽ làm cháy ảnh."
+      },
+      "cfgLow": {
+        "text": "CFG {{now}} → {{cfg}}",
+        "why": "Dưới CFG 2, họ model này gần như không theo prompt, trừ khi checkpoint là bản merge nhanh (Lightning, Turbo, ...)."
+      },
+      "cfgHigh": {
+        "text": "CFG {{now}} → {{cfg}}",
+        "why": "CFG {{now}} làm ảnh quá bão hòa và cháy chi tiết với họ model này."
+      },
+      "cfgDistilled": {
+        "text": "CFG {{now}} → 1",
+        "why": "Họ model này đã có sẵn guidance: CFG trên 1 tốn gấp đôi thời gian và hay cháy ảnh. Hãy dùng Distilled CFG nếu có."
+      },
+      "stepsFew": {
+        "text": "Số bước {{now}} → {{steps}}",
+        "why": "{{now}} bước là quá ít với model này, trừ khi nó là bản merge nhanh (Lightning, Turbo, ...): ảnh sẽ dở dang."
+      },
+      "stepsMany": {
+        "text": "Số bước {{now}} → {{steps}}",
+        "why": "Checkpoint hoặc LoRA nhanh chỉ cần vài bước; {{now}} bước chỉ lâu hơn và có thể xấu đi."
+      },
+      "scheduler": {
+        "text": "Schedule → {{scheduler}}",
+        "why": "{{now}} dành cho SD và SDXL. Họ model này (flow matching) hợp với Simple, Beta hoặc Normal."
+      },
+      "negative": {
+        "text": "Negative prompt không có tác dụng",
+        "why": "Ở CFG 1, negative prompt hoàn toàn không được dùng."
+      },
+      "hiresLatent": {
+        "text": "Hires denoise {{now}} → {{denoise}}",
+        "why": "Upscaler loại Latent để lại vệt mờ khi denoise dưới khoảng 0.5."
+      },
+      "hiresHigh": {
+        "text": "Hires denoise {{now}} → {{denoise}}",
+        "why": "Trên khoảng 0.65, lượt hires sẽ vẽ lại ảnh: dễ thừa tay chân và khuôn mặt."
+      }
+    },
+    "changed": {
+      "button": "Đã đổi",
+      "tip": "Những thông số khác mặc định",
+      "title": "Thông số đã đổi",
+      "empty": "Mọi thông số đang ở mặc định",
+      "resetAll": "Trả về hết",
+      "reset": "Trả về mặc định",
+      "reveal": "Đi tới chỗ đó",
+      "dot": "Mặc định: {{value}}. Bấm để trả về",
+      "on": "bật",
+      "off": "tắt"
+    },
+    "lineage": {
+      "button": "Gia phả",
+      "tip": "Ảnh này được tạo từ ảnh nào, và đã đổi gì",
+      "title": "Gia phả ảnh",
+      "empty": "Chưa ghi nhận ảnh nào. Ảnh tạo từ bây giờ sẽ hiện ở đây, nối với ảnh gốc của nó.",
+      "kind": {
+        "txt2img": "txt2img",
+        "img2img": "img2img",
+        "hires": "Hires fix",
+        "extras": "Extras",
+        "source": "Ảnh gốc"
+      },
+      "source": "Ảnh đưa từ ngoài vào: theme không biết nó được tạo thế nào.",
+      "gone": "File đã bị chuyển, xóa hoặc chưa từng lưu; đây là ảnh thu nhỏ còn giữ.",
+      "reuse": "Dùng thông số này",
+      "open": "Mở ảnh",
+      "changes": "Khác ảnh cha",
+      "clear": "Xóa",
+      "clearConfirm": "Xóa toàn bộ gia phả?",
+      "clearHint": "Ảnh trên ổ đĩa vẫn được giữ."
+    }
   }
 }

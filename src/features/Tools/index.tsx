@@ -301,10 +301,24 @@ const Tools = memo(() => {
           />
         </Suspense>
       )}
-      {(setting.labCompare || setting.labOom || setting.labQueue || setting.labTimelapse) && (
+      {(setting.labAdvice ||
+        setting.labChanged ||
+        setting.labCompare ||
+        setting.labLineage ||
+        setting.labOom ||
+        setting.labQueue ||
+        setting.labTimelapse) && (
         <Suspense fallback={null}>
           <Lab
-            flags={{ compare: setting.labCompare, oom: setting.labOom, queue: setting.labQueue, timelapse: setting.labTimelapse }}
+            flags={{
+              advice: setting.labAdvice,
+              changed: setting.labChanged,
+              compare: setting.labCompare,
+              lineage: setting.labLineage,
+              oom: setting.labOom,
+              queue: setting.labQueue,
+              timelapse: setting.labTimelapse,
+            }}
           />
         </Suspense>
       )}

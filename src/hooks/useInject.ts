@@ -13,7 +13,7 @@ interface InjectOptions {
   parent?: string;
 }
 export const useInject = (
-  ref: RefObject<HTMLDivElement>,
+  ref: RefObject<HTMLDivElement | null>,
   /** A selector, or several tried in order (e.g. one per Gradio version). */
   selectors: string | string[],
   { onSuccess, onError, debug, id, onStart, parent, inverse }: InjectOptions = {},
