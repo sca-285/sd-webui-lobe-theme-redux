@@ -200,8 +200,13 @@ ${pt} #${tab}_results_panel { position: relative !important; overflow: visible !
 ${pt} #${tab}_gallery { height: var(--lobe-gallery-h, 420px) !important; min-height: 0 !important; }
 ${pt} #${tab}_gallery_container, ${pt} #${tab}_gallery_container :not(#${tab}_gallery *):has(#${tab}_gallery), ${pt} #${tab}_gallery > * { min-height: 0 !important; }
 ${pt} #${tab}_results_panel > :has(#html_info_${tab}) {
-  position: absolute !important; inset-inline: 0; top: calc(100% + var(--lobe-below, 220px) + 10px); width: auto !important; margin: 0 !important;
+  position: absolute !important; inset-inline: 0; top: calc(100% + var(--lobe-below, 220px) + 10px + var(--lobe-dock-h, 0px)); width: auto !important; margin: 0 !important;
 }
+/* Impact ADetailer's comparer is as tall as another image: under Generate too, or the prompts leave the screen */
+${pt} #${tab}_results_panel #iad-dock:not([style*="display: none"]) {
+  position: absolute !important; inset-inline: 0; top: calc(100% + var(--lobe-below, 220px) + 10px); margin: 0 auto !important;
+}
+${pt} :is(#${tab}_gallery_container, #${tab}_gallery_container :not(#${tab}_gallery, #${tab}_gallery *, #iad-dock, #iad-dock *)) { position: static !important; overflow: visible !important; }
 ${pt} #${tab}_prompt_container {
   grid-row: 2 !important; display: flex !important; flex-flow: row wrap !important; align-items: flex-start !important;
   gap: 10px !important; padding: 0 !important;
@@ -322,6 +327,12 @@ ${root} #${tab}_results > .panel, ${root} #${tab}_results_panel { flex: none !im
 ${root} #${tab}_results_panel > * { flex-shrink: 0 !important; }
 ${root} #${tab}_gallery_container { flex: none !important; height: auto !important; min-height: 0; }
 ${root} #${tab}_gallery { flex: none !important; height: max(320px, calc(100vh - 72px - var(--lobe-tab-top, 0px) - var(--lobe-statusbar-h, 0px) - var(--lobe-bar, 0px))) !important; }
+/* the image's buttons stay in view when something long comes after the image, such as Impact
+   ADetailer's comparer: other extensions add theirs to this row too */
+${root} #${tab}_results_panel > #image_buttons_${tab} {
+  position: sticky !important; bottom: 0; z-index: 20; padding-block: 8px !important; border-radius: 8px;
+  background: var(--block-background-fill, var(--background-fill-primary)) !important;
+}
 ${root} #${tab}_gallery_container:has(#iad-dock:not([style*="display: none"])) #${tab}_gallery { height: max(280px, 52vh) !important; }
 
 /* one panel at a time */
@@ -440,7 +451,10 @@ export const startStudioLayout = (options: {
           const info = document.querySelector<HTMLElement>(`#${tab}_results_panel > :has(#html_info_${tab})`);
           values['--lobe-below'] = Math.round(below);
           values['--lobe-gallery-h'] = Math.round(Math.max(least, Math.min(room, most)));
-          values['--lobe-info-h'] = info?.offsetHeight ? info.offsetHeight + 10 : 0;
+          const dock = panel.querySelector<HTMLElement>('#iad-dock');
+          values['--lobe-dock-h'] = dock?.offsetHeight ? dock.offsetHeight + 10 : 0;
+          values['--lobe-info-h'] = (info?.offsetHeight ? info.offsetHeight + 10 : 0) + values['--lobe-dock-h'];
+          if (dock) watch?.observe(dock);
           // the image gives the prompts their room: they grow at their upper edge (promptResize.ts)
           tabRoot.toggleAttribute('data-lobe-prompt-up', room > least && room < most);
           if (info) watch?.observe(info);
@@ -598,7 +612,7 @@ export const startStudioLayout = (options: {
       $(`#tab_${tab}`)?.removeAttribute('data-lobe-drawer');
       $(`#tab_${tab}`)?.removeAttribute('data-lobe-narrow');
       $(`#tab_${tab}`)?.removeAttribute('data-lobe-prompt-up');
-      for (const name of ['--lobe-tab-top', '--lobe-result-h', '--lobe-below', '--lobe-gallery-h', '--lobe-info-h']) {
+      for (const name of ['--lobe-tab-top', '--lobe-result-h', '--lobe-below', '--lobe-gallery-h', '--lobe-info-h', '--lobe-dock-h']) {
         $(`#tab_${tab}`)?.style.removeProperty(name);
       }
     }

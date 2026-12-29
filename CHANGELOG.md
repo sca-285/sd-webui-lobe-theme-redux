@@ -6,6 +6,7 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 
 | Version | What it brought |
 | :-- | :-- |
+| [v1.15.1](#ltr-v1151--buttons-in-view) | The image's buttons, other extensions' too, stay in view beside Impact ADetailer's comparer |
 | [v1.15](#ltr-v115--from-your-phone) | Use the WebUI from a phone or another PC, with a password and a QR code; every layout fitted to phones and tablets, upright and on their side; Canvas repaired, Portrait redone |
 | [v1.14](#ltr-v114--react-19-advice-and-lineage) | React 19; settings that are not at their defaults, advice for the loaded model, image lineage; four moving backgrounds |
 | [v1.13.3](#ltr-v1133--prompt-box) | The prompt box keeps the height you drag, in every layout, and its coloured text sits exactly where you type |
@@ -27,6 +28,13 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 | [v1.1](#ltr-v11--aspect-ratios-and-image-buttons) | Aspect ratios and suggested settings, image buttons under Generate |
 | [v1.0](#ltr-v10--redux-begins) | Forge, Neo and reForge; tab bar, command palette, history, presets, LoRA tools, offline assets |
 | [Lobe Theme](#lobe-theme-original) | The original changelog, up to 3.5.4 |
+
+### LTR v1.15.1 · Buttons in view
+
+#### 🐛 Fixes
+
+- Canvas, and the Studio layouts with the buttons under the image: the row with save, send to and the buttons other extensions add (Photopea, Prompt Vault, delete...) went below Impact ADetailer's comparer, out of view. It now stays at the bottom of the result while that scrolls.
+- Portrait: the comparer pushed the prompts and Generate off the screen. It comes under Generate now, before the generation info.
 
 ### LTR v1.15 · From your phone
 
