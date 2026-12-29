@@ -9,6 +9,8 @@
  * frame is one canvas over the gallery, pointer-events off, drawn only while
  * a job runs and for the short finish ripple; nothing runs when idle.
  */
+import { isRemote } from '@/scripts/pace';
+
 import { bus } from './bus';
 
 export type FrameStyle = 'off' | 'glow' | 'pulse' | 'ambient' | 'scan' | 'orbit' | 'rainbow';
@@ -626,6 +628,7 @@ export const startProgressFx = ({ bar, frame: frameStyle, label = true, finish, 
   }
   const frame = frameStyle === 'off' ? null : new Frame(frameStyle, { finish, intensity, speed });
   let polling = 0;
+  let lastState = 0;
 
   const offStart = bus.on('gen:start', ({ id, tab, gallery }) => {
     const job: Job = { done: false, doneAt: 0, gallery: gallery || null, jobCount: 0, jobNo: 0, progress: 0, shown: 0, step: 0, steps: 0, tab: String(tab) };
@@ -638,7 +641,8 @@ export const startProgressFx = ({ bar, frame: frameStyle, label = true, finish, 
     if (!job) return;
     job.progress = Math.max(0, Math.min(1, info.progress));
     job.eta = info.eta;
-    if (!polling) {
+    if (!polling && Date.now() - lastState > (isRemote ? 1500 : 0)) {
+      lastState = Date.now();
       polling = 1;
       fetchState(job).finally(() => {
         polling = 0;

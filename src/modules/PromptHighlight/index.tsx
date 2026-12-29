@@ -1,5 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { lookEvery } from '@/scripts/pace';
+
 import SyntaxHighlighter from './features/SyntaxHighlighter';
 import { useStyles } from './style';
 
@@ -70,8 +72,7 @@ const Index = memo<AppProps>(({ parentId }) => {
   useEffect(() => {
     const find = () => gradioApp().querySelector<HTMLTextAreaElement>(`${parentId} label textarea`);
     setArea(find());
-    const timer = window.setInterval(() => setArea(find()), 500);
-    return () => window.clearInterval(timer);
+    return lookEvery(() => setArea(find()), 500, 1500);
   }, [parentId]);
 
   useEffect(() => {
@@ -87,12 +88,20 @@ const Index = memo<AppProps>(({ parentId }) => {
     resize.observe(area);
     const mutation = new MutationObserver(sync);
     mutation.observe(area, { attributeFilter: ['class', 'style', 'rows'], attributes: true });
-    const timer = window.setInterval(sync, 250);
+    // the text shown is this one: a changed value is followed at once, its place less often
+    let shown = area.value;
+    const timer = window.setInterval(() => {
+      if (area.value === shown) return;
+      shown = area.value;
+      sync();
+    }, 250);
+    const stopLooking = lookEvery(sync, 250, 1000);
     return () => {
       for (const name of events) area.removeEventListener(name, sync);
       resize.disconnect();
       mutation.disconnect();
       window.clearInterval(timer);
+      stopLooking();
     };
   }, [area]);
 

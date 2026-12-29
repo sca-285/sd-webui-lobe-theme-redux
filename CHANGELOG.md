@@ -6,6 +6,7 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 
 | Version | What it brought |
 | :-- | :-- |
+| [v1.15.2](#ltr-v1152--steadier-from-another-device) | Remote keeps accepting devices after one drops off the Wi-Fi; an image lost to a broken connection is offered again; a phone with the page open works far less |
 | [v1.15.1](#ltr-v1151--buttons-in-view) | The image's buttons, other extensions' too, stay in view beside Impact ADetailer's comparer |
 | [v1.15](#ltr-v115--from-your-phone) | Use the WebUI from a phone or another PC, with a password and a QR code; every layout fitted to phones and tablets, upright and on their side; Canvas repaired, Portrait redone |
 | [v1.14](#ltr-v114--react-19-advice-and-lineage) | React 19; settings that are not at their defaults, advice for the loaded model, image lineage; four moving backgrounds |
@@ -28,6 +29,22 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 | [v1.1](#ltr-v11--aspect-ratios-and-image-buttons) | Aspect ratios and suggested settings, image buttons under Generate |
 | [v1.0](#ltr-v10--redux-begins) | Forge, Neo and reForge; tab bar, command palette, history, presets, LoRA tools, offline assets |
 | [Lobe Theme](#lobe-theme-original) | The original changelog, up to 3.5.4 |
+
+### LTR v1.15.2 · Steadier from another device
+
+Restart the WebUI after this update: part of it is in the server.
+
+#### 🐛 Fixes
+
+- Remote, on Windows: a phone that lost the Wi-Fi or fell asleep while it was connecting could make Python close the remote port for good. Devices already signed in went on for a while, new connections were refused until Remote was turned off and on. The port now goes on listening.
+- Remote closed idle connections after 5 seconds, so pages kept opening new ones, and a click could be sent into a connection that was just closing. It keeps them for 75 seconds.
+- An image that was finished while the connection was broken is offered again also when the phone never noticed it was offline (weak Wi-Fi, a tunnel).
+
+#### ⚡️ Performance
+
+- The theme looks at the page less often while nobody touches it, and parts that need the same answer from the server share one request.
+- The System card asks for readings only while it is in view, so not from a closed sheet on a phone. From another device the readings come half as often.
+- The moving backgrounds stand still on phones.
 
 ### LTR v1.15.1 · Buttons in view
 

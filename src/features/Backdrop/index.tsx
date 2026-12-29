@@ -7,12 +7,13 @@
  * second accent), the calm spectrum, or plain grey. Inline SVG reads the
  * colours from CSS variables, so nothing is rasterised and a colour change needs
  * no redraw. The slow drift stops with "UI animations: Off", Reduce animation
- * and the system's reduced-motion setting.
+ * and the system's reduced-motion setting, and on phones, which are kept busy by it.
  */
 import { useTheme } from 'antd-style';
 import { adjustHue, parseToHsl } from 'polished';
 import { type CSSProperties, memo, useMemo } from 'react';
 
+import { useCompact } from '@/hooks/useCompact';
 import type { WebuiSetting } from '@/store';
 
 import { useStyles } from './style';
@@ -420,7 +421,9 @@ const Backdrop = memo<{ setting: WebuiSetting }>(({ setting }) => {
       ),
     [setting.backdropPalette, setting.colorMode, theme.colorPrimary, theme.colorInfo, theme.isDarkMode],
   );
+  const compact = useCompact();
   const motion =
+    !(compact && window.matchMedia?.('(pointer: coarse)').matches) &&
     setting.backdropMotion !== false &&
     setting.motionLevel !== 'off' &&
     !setting.liteAnimation &&

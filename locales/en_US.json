@@ -1169,7 +1169,7 @@
     "signOut": "Sign out",
     "signOutAll": "Sign out all",
     "noAddress": "This PC has no network address right now. Check its Wi-Fi or cable.",
-    "listen": "The WebUI was started with --listen or --share and has no password of its own: its first address stays open to everyone who can reach it. Remove that option if you use this instead.",
+    "listen": "The WebUI was started with --listen or --share and has no password of its own: its first address stays open to everyone who can reach it. Remove that option if you use this instead. --share is also slower: everything goes through Gradio's servers.",
     "restart": "Restart the WebUI (not only the page) to use this.",
     "elsewhere": "This can only be changed on the PC that runs the WebUI, opened as 127.0.0.1 or localhost.",
     "here": "You are using the WebUI from another device.",

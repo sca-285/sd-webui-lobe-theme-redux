@@ -52,6 +52,9 @@ export const readGalleryImages = (tab: string): string[] => {
 export const resultSignature = (tab: string) =>
   `${$(`#html_info_${tab}`)?.innerHTML.length || 0}|${readInfotext(tab)}|${readGalleryImages(tab).join('|')}`;
 
+/** The images and their text alone: an error message is not a result. */
+export const resultCore = (tab: string) => `${readInfotext(tab)}|${readGalleryImages(tab).join('|')}`;
+
 /**
  * Wait for the page to show the result of the job that just ended: the
  * progress poll ends before Gradio delivers the outputs, so poll until the
@@ -64,11 +67,10 @@ export const waitForResult = async(tab: GenTab, before: string, timeout = 30_000
   let last = '';
   // settled = the same infotext and images twice in a row; the rest of the info
   // panel may keep changing (extensions that add scores or buttons to it)
-  const core = () => `${readInfotext(tab)}|${readGalleryImages(tab).join('|')}`;
   while (Date.now() - start < timeout) {
     await sleep(300);
     if (resultSignature(tab) === before) continue;
-    const now = core();
+    const now = resultCore(tab);
     if (now !== last) {
       last = now;
       continue;

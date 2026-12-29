@@ -13,6 +13,7 @@ import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { MemoryControls, VRAM_MODES, type VramMode, useMemoryKeeper } from '@/features/QuickSettingSidebar/MemoryKeeper';
+import { isRemote, sharedJson } from '@/scripts/pace';
 import type { WebuiSetting } from '@/store';
 
 type Item = WebuiSetting['statusBarItems'][number];
@@ -287,13 +288,12 @@ const StatusBar = memo<StatusBarProps>(({ items, memory, position, warnTemp }) =
     const tick = async() => {
       if (!document.hidden) {
         try {
-          const res = await fetch('/lobe/system');
-          if (res.ok) setStats(await res.json());
+          setStats(await sharedJson<Stats>('/lobe/system', 1000));
         } catch {
           // the server is restarting: try again next time
         }
       }
-      if (!stopped) timer = window.setTimeout(tick, INTERVAL);
+      if (!stopped) timer = window.setTimeout(tick, isRemote ? INTERVAL * 2 : INTERVAL);
     };
     tick();
     return () => {

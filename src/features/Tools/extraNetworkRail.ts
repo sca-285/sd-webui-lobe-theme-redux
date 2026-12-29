@@ -11,6 +11,7 @@
 import { Box, Layers, Network, Puzzle, Sparkles, Type } from 'lucide-static';
 
 import { tabButtons, tabNav, tabNavHolder, tabNavCss } from '@/scripts/gradioTabs';
+import { lookEvery } from '@/scripts/pace';
 
 const STYLE_ID = 'lobe-extra-network-rail-style';
 const RAIL = 72;
@@ -189,10 +190,10 @@ export const startExtraNetworkRail = () => {
   // the WebUI moves the controls into the tab row once its cards load, extensions add tabs and
   // controls later, and the footer shows the open tab's: look again now and then (cheap)
   installAll();
-  const timer = window.setInterval(installAll, 500);
+  const stopLooking = lookEvery(installAll, 500);
 
   return () => {
-    window.clearInterval(timer);
+    stopLooking();
     for (const root of roots()) restore(root);
     document.getElementById(STYLE_ID)?.remove();
   };

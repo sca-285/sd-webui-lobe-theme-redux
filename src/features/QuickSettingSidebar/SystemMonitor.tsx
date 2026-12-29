@@ -8,8 +8,10 @@
  * WebUI, what it started, other programs) and its buttons sit under them.
  */
 import { createStyles } from 'antd-style';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { inWindow, isRemote, sharedJson } from '@/scripts/pace';
 
 import { type Gauge, MemoryControls, size, split, useMemoryColors, useMemoryKeeper } from './MemoryKeeper';
 
@@ -182,7 +184,10 @@ const Spark = memo<{ series: { color: string; values: number[] }[] }>(({ series 
 const SystemMonitor = memo<{ memory?: boolean }>(({ memory }) => {
   const { styles, theme } = useStyles();
   const { t } = useTranslation();
-  const mk = useMemoryKeeper(Boolean(memory));
+  // folded away, scrolled out or in a closed sheet, the card has nobody to read for
+  const card = useRef<HTMLDivElement>(null);
+  const seen = useCallback(() => !card.current || inWindow(card.current), []);
+  const mk = useMemoryKeeper(Boolean(memory), seen);
   const memoryColors = useMemoryColors();
   const mkOn = Boolean(memory) && !mk.missing && Boolean(mk.status);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -203,11 +208,9 @@ const SystemMonitor = memo<{ memory?: boolean }>(({ memory }) => {
       if (list.length > HISTORY) list.shift();
     };
     const tick = async() => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && seen()) {
         try {
-          const res = await fetch('/lobe/system');
-          if (!res.ok) throw new Error(String(res.status));
-          const data = (await res.json()) as Stats;
+          const data = await sharedJson<Stats>('/lobe/system', 1000);
           if (stopped) return;
           const g = data.gpus[0];
           push(history.current.cpu, data.cpu);
@@ -220,7 +223,7 @@ const SystemMonitor = memo<{ memory?: boolean }>(({ memory }) => {
           if (!stopped) setFailed(true);
         }
       }
-      if (!stopped) timer = window.setTimeout(tick, INTERVAL);
+      if (!stopped) timer = window.setTimeout(tick, isRemote ? INTERVAL * 2 : INTERVAL);
     };
     tick();
     return () => {
@@ -248,7 +251,7 @@ const SystemMonitor = memo<{ memory?: boolean }>(({ memory }) => {
   };
 
   return (
-    <div className={styles.card}>
+    <div className={styles.card} ref={card}>
       <div className={styles.head}>
         <span className={styles.title}>{t('sidebar.system.title')}</span>
         {stats.gpus[0] && <span className={styles.name}>{stats.gpus[0].name.replace(/^nvidia\s+/i, '')}</span>}

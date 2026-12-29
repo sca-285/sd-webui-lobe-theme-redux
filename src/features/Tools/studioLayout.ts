@@ -35,6 +35,7 @@
 import { PanelLeft, PenLine, Puzzle, SlidersHorizontal } from 'lucide-static';
 
 import { COLUMNS_WIDTH, COMPACT_QUERY } from '@/hooks/useCompact';
+import { lookEvery } from '@/scripts/pace';
 import { $ } from '@/scripts/webui';
 
 export interface StudioText {
@@ -472,7 +473,7 @@ export const startStudioLayout = (options: {
     }
   };
   watch = new ResizeObserver(measure);
-  const measuring = window.setInterval(measure, 1000);
+  const stopMeasuring = lookEvery(measure, 1000, 3000);
 
   const setComposer = (height?: number) => {
     if (height) root.style.setProperty('--lobe-canvas-composer', `${height}px`);
@@ -603,7 +604,7 @@ export const startStudioLayout = (options: {
     window.clearInterval(timer);
     wide.removeEventListener('change', fitPanels);
     watch?.disconnect();
-    window.clearInterval(measuring);
+    stopMeasuring();
     root.style.removeProperty('--lobe-canvas-composer');
     root.classList.remove(HTML_CLASS, MIRROR_CLASS, WORKBENCH_CLASS, CANVAS_CLASS, PORTRAIT_CLASS, SHORT_CLASS);
     for (const bar of switches) bar.remove();

@@ -12,6 +12,8 @@ import { ChevronDown, ChevronRight, Lock, LockOpen } from 'lucide-react';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { isRemote } from '@/scripts/pace';
+
 const API = '/lobe/memory';
 const GB = 1024 ** 3;
 const CLOSED_EVERY = 3000;
@@ -331,7 +333,7 @@ const useStyles = createStyles(({ css, token }) => ({
 const LEVEL_LABEL = { all: 'sidebar.memory.freeAll', ram: 'sidebar.memory.freeRam', vram: 'sidebar.memory.freeVram' } as const;
 
 /** The Memory Keeper's numbers and buttons; with enabled false it asks the server nothing. */
-export const useMemoryKeeper = (enabled = true) => {
+export const useMemoryKeeper = (enabled = true, seen?: () => boolean) => {
   const { t } = useTranslation();
   const [status, setStatus] = useState<Status | null>(null);
   const [full, setFull] = useState<Status | null>(null);
@@ -361,8 +363,8 @@ export const useMemoryKeeper = (enabled = true) => {
     let stopped = false;
     let timer: number | undefined;
     const tick = async() => {
-      if (document.visibilityState === 'visible' && !busyRef.current) await refresh();
-      if (!stopped) timer = window.setTimeout(tick, openRef.current ? OPEN_EVERY : CLOSED_EVERY);
+      if (document.visibilityState === 'visible' && !busyRef.current && (!seen || seen())) await refresh();
+      if (!stopped) timer = window.setTimeout(tick, (openRef.current ? OPEN_EVERY : CLOSED_EVERY) * (isRemote ? 2 : 1));
     };
     tick();
     return () => {

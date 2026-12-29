@@ -411,7 +411,7 @@ def _block_extensions(block):
 
 
 def _bind(number):
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock = _Listener(socket.AF_INET, socket.SOCK_STREAM)
     try:
         if os.name == "nt":
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
@@ -425,8 +425,46 @@ def _bind(number):
     return sock
 
 
+class _Listener(socket.socket):
+    """
+    The listening socket, which only its owner may close. On Windows, asyncio
+    closes it for good when one client is gone before its connection is accepted
+    (WinError 64: a phone that loses the Wi-Fi or falls asleep). The devices
+    already connected go on, and nobody else gets in until the door is opened again.
+    """
+    owner = None                     # the uvicorn server, once it listens
+    lost = False
+
+    def close(self):
+        if self.owner is not None and not self.owner.should_exit:
+            self.lost = True
+        else:
+            super().close()
+
+
+async def _keep_listening(server, sock):
+    """Goes on accepting after asyncio gave up on the socket (see _Listener)."""
+    failed = False
+    while not server.should_exit:
+        await asyncio.sleep(0.5)
+        if not sock.lost or not server.started or server.should_exit:
+            continue
+        sock.lost = False
+        try:
+            await server.startup(sockets=[sock])
+            failed = False
+            LobeLog.info("remote: a device was gone before it was let in, listening again")
+        except (Exception, SystemExit) as e:
+            sock.lost = True
+            if not failed:
+                LobeLog.error(f"remote: cannot listen again yet: {type(e).__name__}: {e}")
+            failed = True
+
+
 async def _serve(server, sock):
     global _server, _error
+    sock.owner = server
+    watch = asyncio.ensure_future(_keep_listening(server, sock))
     try:
         await server.serve(sockets=[sock])
     except asyncio.CancelledError:
@@ -435,6 +473,8 @@ async def _serve(server, sock):
         _error = f"{type(e).__name__}: {e}"
         LobeLog.error(f"remote: the server stopped: {_error}")
     finally:
+        watch.cancel()
+        sock.owner = None
         sock.close()
         with _lock:
             if _server is server:
@@ -476,7 +516,10 @@ def start():
         import uvicorn
         _server = uvicorn.Server(uvicorn.Config(
             Door(_app), lifespan="off", log_config=None, log_level="warning", proxy_headers=False,
-            server_header=False, timeout_graceful_shutdown=2, **_tls(),
+            server_header=False, timeout_graceful_shutdown=2,
+            # uvicorn's 5 s closes connections just as a page's next request sets out on them, and over
+            # Wi-Fi every new one costs a round trip or more
+            timeout_keep_alive=75, **_tls(),
         ))
         _error = ""
         _block_extensions(True)

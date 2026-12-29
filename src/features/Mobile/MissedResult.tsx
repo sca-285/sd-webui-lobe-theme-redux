@@ -10,6 +10,8 @@ import { useTranslation } from 'react-i18next';
 
 import { type ServerJob, jobsApi } from '@/features/Tools/api';
 import { bus } from '@/features/Tools/bus';
+import { resultCore } from '@/features/Tools/results';
+import { isRemote } from '@/scripts/pace';
 import { sleep } from '@/scripts/webui';
 
 const useStyles = createStyles(({ css, token }) => ({
@@ -58,6 +60,8 @@ const MissedResult = memo(() => {
   useEffect(() => {
     // job id -> whether the page was away at any time while it ran
     const running = new Map<string, boolean>();
+    // job id -> what the page showed when it started
+    const before = new Map<string, string>();
     const got = new Set<string>();
     let alive = true;
 
@@ -66,8 +70,9 @@ const MissedResult = memo(() => {
       for (const id of running.keys()) running.set(id, true);
     };
 
-    const look = async(id: string) => {
+    const look = async(id: string, nothingNew = () => true) => {
       await sleep(PAGE_GRACE);
+      if (!nothingNew()) return;
       const until = Date.now() + LOOK_FOR;
       while (alive && !got.has(id) && Date.now() < until) {
         if (!document.hidden) {
@@ -88,20 +93,26 @@ const MissedResult = memo(() => {
     const offs = [
       bus.on('gen:start', ({ id, tab }) => {
         running.set(id, document.hidden || !navigator.onLine);
+        before.set(id, resultCore(tab));
         if (GEN_TABS.has(tab)) remember(id);
       }),
       bus.on('gen:result', ({ id }) => {
         got.add(id);
         if (remembered() === id) remember();
       }),
-      bus.on('gen:end', ({ id }) => {
+      bus.on('gen:end', ({ id, tab }) => {
         const wasAway = running.get(id) || document.hidden || !navigator.onLine;
+        const shown = before.get(id);
         running.delete(id);
+        before.delete(id);
         if (wasAway) look(id);
+        // weak Wi-Fi or a tunnel breaks connections while the phone still calls itself online:
+        // then only the page tells, by showing nothing new
+        else if (isRemote && GEN_TABS.has(tab)) look(id, () => resultCore(tab) === shown);
       }),
     ];
-    const before = remembered();
-    if (before) look(before);
+    const waiting = remembered();
+    if (waiting) look(waiting);
     document.addEventListener('visibilitychange', away);
     window.addEventListener('offline', away);
     return () => {

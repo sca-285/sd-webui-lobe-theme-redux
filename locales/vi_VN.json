@@ -1169,7 +1169,7 @@
     "signOut": "Đăng xuất",
     "signOutAll": "Đăng xuất tất cả",
     "noAddress": "PC này hiện không có địa chỉ mạng. Kiểm tra Wi-Fi hoặc dây mạng.",
-    "listen": "WebUI được khởi động với --listen hoặc --share mà không có mật khẩu riêng: địa chỉ đầu tiên vẫn mở cho bất kỳ ai tới được. Bỏ tùy chọn đó nếu bạn dùng cách này.",
+    "listen": "WebUI được khởi động với --listen hoặc --share mà không có mật khẩu riêng: địa chỉ đầu tiên vẫn mở cho bất kỳ ai tới được. Bỏ tùy chọn đó nếu bạn dùng cách này. --share còn chậm hơn: mọi thứ phải đi vòng qua máy chủ của Gradio.",
     "restart": "Khởi động lại WebUI (không chỉ trang) để dùng.",
     "elsewhere": "Chỉ đổi được trên PC đang chạy WebUI, mở bằng 127.0.0.1 hoặc localhost.",
     "here": "Bạn đang dùng WebUI từ thiết bị khác.",

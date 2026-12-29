@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 
 import { type Arch, getModel } from '@/features/Tools/api';
 import { bus } from '@/features/Tools/bus';
+import { isRemote, lookEvery, sharedJson } from '@/scripts/pace';
 import { $, type GenTab } from '@/scripts/webui';
 
 import { AdviceChips, ChangedButton } from './Helpers';
@@ -118,12 +119,9 @@ const OomBadge = memo<{ tab: GenTab }>(({ tab }) => {
     const tick = async() => {
       if (!document.hidden) {
         try {
-          const res = await fetch('/lobe/memory/status');
-          if (res.ok) {
-            const status = await res.json();
-            // while a job runs, the free VRAM is the job's own: keep the reading from before it
-            if (!status.generating) setGpu(status.gauges?.gpu || null);
-          }
+          const status = await sharedJson<any>('/lobe/memory/status', 2500);
+          // while a job runs, the free VRAM is the job's own: keep the reading from before it
+          if (!status.generating) setGpu(status.gauges?.gpu || null);
         } catch {
           // the server is restarting
         }
@@ -132,7 +130,7 @@ const OomBadge = memo<{ tab: GenTab }>(({ tab }) => {
           setArch(model.arch);
         }
       }
-      if (!stopped) window.setTimeout(tick, 5000);
+      if (!stopped) window.setTimeout(tick, isRemote ? 10_000 : 5000);
     };
     tick();
     return () => {
@@ -148,8 +146,7 @@ const OomBadge = memo<{ tab: GenTab }>(({ tab }) => {
       setEst((old) => (old && JSON.stringify(old) === JSON.stringify(next) ? old : next));
     };
     read();
-    const timer = window.setInterval(read, 1000);
-    return () => window.clearInterval(timer);
+    return lookEvery(read, 1000, 4000);
   }, [tab, gpu, arch]);
 
   useEffect(() => {

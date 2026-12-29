@@ -1,5 +1,7 @@
 /** Client for the theme's own server routes (scripts/lib/api.py). */
 
+import { isRemote, sharedJson } from '@/scripts/pace';
+
 export interface HistoryImage {
   thumb: string | null;
   url: string;
@@ -138,8 +140,9 @@ export const userdata = {
 };
 
 export const getLoras = () => json<LoraInfo[]>('/lobe/loras').catch(() => [] as LoraInfo[]);
+/** The loaded model. Several parts follow it: they share one answer. */
 export const getModel = () =>
-  json<{ arch: Arch; checkpoint: string }>('/lobe/model').catch(() => ({ arch: 'unknown' as Arch, checkpoint: '' }));
+  sharedJson<{ arch: Arch; checkpoint: string }>('/lobe/model', isRemote ? 10_000 : 3500).catch(() => ({ arch: 'unknown' as Arch, checkpoint: '' }));
 export const getChoices = () =>
   json<Choices>('/lobe/choices').catch(() => ({ checkpoints: [], samplers: [], schedulers: [] }) as Choices);
 

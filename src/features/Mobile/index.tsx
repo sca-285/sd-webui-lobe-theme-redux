@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 
 import { bus } from '@/features/Tools/bus';
 import { useCompact } from '@/hooks/useCompact';
+import { lookEvery } from '@/scripts/pace';
 import { $, currentGenTab, promptBox } from '@/scripts/webui';
 import { selectors, useAppStore } from '@/store';
 
@@ -145,8 +146,7 @@ const Bar = memo(() => {
   // the store hears of a tab change before Gradio shows it, and Gradio 6 mounts panels late
   useEffect(() => {
     setTab(tabInFront());
-    const timer = window.setInterval(() => setTab(tabInFront()), 700);
-    return () => window.clearInterval(timer);
+    return lookEvery(() => setTab(tabInFront()), 700, 2100);
   }, [currentTab]);
 
   // the WebUI's Interrupt and Skip lie over its Generate button, which has to keep its place then

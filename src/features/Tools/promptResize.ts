@@ -11,6 +11,7 @@
  * image over them makes the room, the edge to drag is the upper one.
  */
 import { COLUMNS_WIDTH } from '@/hooks/useCompact';
+import { lookEvery } from '@/scripts/pace';
 import { $ } from '@/scripts/webui';
 
 const BOXES = ['txt2img_prompt', 'txt2img_neg_prompt', 'img2img_prompt', 'img2img_neg_prompt'];
@@ -185,10 +186,10 @@ export const startPromptResize = (title: string) => {
     }
   };
   step();
-  const timer = window.setInterval(step, 500);
+  const stopLooking = lookEvery(step, 500);
 
   return () => {
-    window.clearInterval(timer);
+    stopLooking();
     for (const { observer } of observers.values()) observer.disconnect();
     for (const grip of grips.values()) grip.remove();
     for (const id of BOXES) {

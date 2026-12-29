@@ -9,6 +9,7 @@ import { type Arch, getModel } from '@/features/Tools/api';
 import { currentArch } from '@/features/Tools/loraData';
 import { hiresEnabled } from '@/features/Tools/presets';
 import { guessArch, sliderMax, sliderStep } from '@/features/Tools/sizeTools';
+import { lookEvery } from '@/scripts/pace';
 import { $, type GenTab, negativeBox, numberInput, promptBox, readDropdown, readNumber, setDropdown, setInputValue } from '@/scripts/webui';
 
 import { type Advice, adviceFor } from './advice';
@@ -199,11 +200,11 @@ export const AdviceChips = memo<{ tab: GenTab }>(({ tab }) => {
       if (!stopped) timer = window.setTimeout(follow, 4000);
     };
     follow().then(read, () => undefined);
-    const poll = window.setInterval(read, 1000);
+    const stopReading = lookEvery(read, 1000, 4000);
     return () => {
       stopped = true;
       window.clearTimeout(timer);
-      window.clearInterval(poll);
+      stopReading();
     };
   }, [read]);
 
@@ -261,9 +262,9 @@ export const ChangedButton = memo<{ tab: GenTab }>(({ tab }) => {
 
   useEffect(() => {
     read();
-    const timer = window.setInterval(read, 700);
+    const stopReading = lookEvery(read, 700);
     return () => {
-      window.clearInterval(timer);
+      stopReading();
       drawDots(tab, [], () => '');
     };
   }, [read]);
