@@ -59,6 +59,7 @@ export interface WebuiSetting {
   lineHeight: number;
   liteAnimation: boolean;
   localAssets: boolean;
+  mobileBar: boolean;
   logoCustomTitle: string | undefined;
   logoCustomUrl: string | undefined;
   /** logo size in % of the default */
@@ -191,6 +192,7 @@ export const DEFAULT_SETTING: WebuiSetting = {
   lineHeight: 1.57,
   liteAnimation: true,
   localAssets: true,
+  mobileBar: true,
   logoCustomTitle: '',
   logoCustomUrl: '',
   logoSize: 100,

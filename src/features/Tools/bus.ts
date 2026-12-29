@@ -28,6 +28,8 @@ export interface BusEvents {
   'open:palette': undefined;
   'open:presets': undefined;
   'open:settings': undefined;
+  /** on phones: one of the sidebars as a sheet, or none */
+  'open:sheet': 'quick' | 'networks' | undefined;
   'presets:changed': undefined;
 }
 
@@ -35,7 +37,7 @@ type Handler<T> = (payload: T) => void;
 const handlers = new Map<keyof BusEvents, Set<Handler<any>>>();
 
 export const bus = {
-  emit<K extends keyof BusEvents>(event: K, ...payload: BusEvents[K] extends undefined ? [] : [BusEvents[K]]) {
+  emit<K extends keyof BusEvents>(event: K, ...payload: [BusEvents[K]] extends [undefined] ? [] : [BusEvents[K]]) {
     for (const handler of handlers.get(event) || []) {
       try {
         (handler as Handler<unknown>)(payload[0]);

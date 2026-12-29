@@ -1,13 +1,15 @@
 import { Modal, type ModalProps } from '@lobehub/ui';
-import { useResponsive, useTheme } from 'antd-style';
+import { useTheme } from 'antd-style';
 import { memo, useState } from 'react';
 import { Flexbox } from 'react-layout-kit';
 
+import { useCompact } from '@/hooks/useCompact';
 import FormAlerts from './Form/Alerts';
 import FormAppearance from './Form/Appearance';
 import FormEffects from './Form/Effects';
 import Footer from './Form/Footer';
 import FormLayout from './Form/Layout';
+import FormRemote from './Form/Remote';
 import FormSidebar from './Form/Sidebar';
 import FormSplash from './Form/Splash';
 import FormTools from './Form/Tools';
@@ -20,7 +22,7 @@ export interface SettingProps {
 
 const Setting = memo<SettingProps>(({ open, onCancel }) => {
   const [tab, setTab] = useState<SettingsTabs>(SettingsTabs.Appearance);
-  const { mobile } = useResponsive();
+  const mobile = useCompact();
   const theme = useTheme();
 
   const content = (
@@ -32,13 +34,14 @@ const Setting = memo<SettingProps>(({ open, onCancel }) => {
       {tab === SettingsTabs.Splash && <FormSplash />}
       {tab === SettingsTabs.Alerts && <FormAlerts />}
       {tab === SettingsTabs.Tools && <FormTools />}
+      {tab === SettingsTabs.Remote && <FormRemote />}
     </>
   );
 
   return (
     <Modal
       allowFullscreen={true}
-      footer={mobile ? <Footer /> : null}
+      footer={mobile && tab !== SettingsTabs.Remote ? <Footer /> : null}
       onCancel={onCancel}
       open={open}
       styles={{
@@ -92,9 +95,12 @@ const Setting = memo<SettingProps>(({ open, onCancel }) => {
             width={'100%'}
           >
             {content}
-            <Flexbox width={'100%'}>
-              <Footer />
-            </Flexbox>
+            {/* the remote door is set on the server at once: nothing to save */}
+            {tab !== SettingsTabs.Remote && (
+              <Flexbox width={'100%'}>
+                <Footer />
+              </Flexbox>
+            )}
           </Flexbox>
         </Flexbox>
       )}

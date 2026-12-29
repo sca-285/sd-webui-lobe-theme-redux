@@ -1,9 +1,9 @@
 import { LayoutHeader, LayoutMain, LayoutSidebar } from '@lobehub/ui';
 import isEqual from 'fast-deep-equal';
-import { useResponsive } from 'antd-style';
 import { memo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCompact } from '@/hooks/useCompact';
 import StructuredData from '@/components/StructuredData';
 import PromptFormator from '@/features/PromptFormator';
 import '@/locales/config';
@@ -28,7 +28,7 @@ export const HEADER_HEIGHT = 64;
 
 const Index = memo(() => {
   const setting = useAppStore(selectors.currentSetting, isEqual);
-  const { mobile } = useResponsive();
+  const mobile = useCompact();
   const { i18n } = useTranslation();
 
   // the language read at start-up is the last one this browser saw; follow the saved setting

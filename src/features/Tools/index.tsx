@@ -10,6 +10,8 @@ import isEqual from 'fast-deep-equal';
 import { Suspense, lazy, memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useShort } from '@/hooks/useCompact';
+import MobileBar from '@/features/Mobile';
 import { selectors, useAppStore } from '@/store';
 
 import { formatElapsed, startAlerts } from './alerts';
@@ -33,6 +35,7 @@ import { startTabProgress } from './tabProgress';
 const StatusBar = lazy(() => import('./StatusBar'));
 const CommandPalette = lazy(() => import('./CommandPalette'));
 const HistoryDrawer = lazy(() => import('./HistoryDrawer'));
+const MissedResult = lazy(() => import('@/features/Mobile/MissedResult'));
 const Lab = lazy(() => import('@/features/Lab'));
 
 const isPaletteShortcut = (event: KeyboardEvent) =>
@@ -46,6 +49,10 @@ const Tools = memo(() => {
   const [paletteLoaded, setPaletteLoaded] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyLoaded, setHistoryLoaded] = useState(false);
+
+  // a phone on its side gets the Studio columns whatever the layout
+  const short = useShort();
+  const layout = short && setting.layoutPreset !== 'studioMirror' ? 'studio' : setting.layoutPreset;
 
   useEffect(() => {
     if (!installProgressHook()) {
@@ -91,20 +98,22 @@ const Tools = memo(() => {
   }, [setting.extraNetworkFolderTree]);
 
   useEffect(() => {
-    if (setting.layoutPreset === 'classic') return;
+    if (layout === 'classic') return;
     return startStudioLayout({
-      canvas: setting.layoutPreset === 'canvas',
-      mirror: setting.layoutPreset === 'studioMirror',
-      portrait: setting.layoutPreset === 'portrait',
+      canvas: layout === 'canvas',
+      mirror: layout === 'studioMirror',
+      portrait: layout === 'portrait',
+      short,
       text: {
         drawer: t('tools.studio.drawer'),
         extensions: t('tools.studio.extensions'),
         parameters: t('tools.studio.parameters'),
         prompt: t('tools.studio.prompt'),
+        resize: t('tools.promptResize'),
       },
-      workbench: setting.layoutPreset === 'workbench',
+      workbench: layout === 'workbench',
     });
-  }, [setting.layoutPreset, i18n.language]);
+  }, [layout, short, i18n.language]);
 
   useEffect(() => {
     if (!setting.enableExtraNetworkSidebar || !setting.extraNetworkTabRail) return;
@@ -220,9 +229,10 @@ const Tools = memo(() => {
   }, [setting.enableLoraTools]);
 
   useEffect(() => {
-    if (!setting.layoutImageButtonsTop) return;
+    // Canvas and Portrait keep them under the image: Generate has little room beside it there
+    if (!setting.layoutImageButtonsTop || short || ['canvas', 'portrait'].includes(layout)) return;
     return startImageButtons();
-  }, [setting.layoutImageButtonsTop]);
+  }, [setting.layoutImageButtonsTop, layout, short]);
 
   useEffect(() => {
     if (!setting.enableSizeTools) return;
@@ -291,6 +301,10 @@ const Tools = memo(() => {
   return (
     <>
       {toastHolder}
+      <Suspense fallback={null}>
+        <MissedResult />
+      </Suspense>
+      <MobileBar bar={setting.mobileBar} />
       {(setting.machineStatus === 'bottom' || setting.machineStatus === 'floating') && (
         <Suspense fallback={null}>
           <StatusBar

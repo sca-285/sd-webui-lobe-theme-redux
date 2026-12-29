@@ -11,7 +11,7 @@ from scripts.lib.prompt import LobePrompt
 from scripts.lib.locale import LobeLocale
 from scripts.lib.lobe_log import LobeLog
 from scripts.lib.store import LobeStore
-from scripts.lib import choices, images, jobs, lineage, loras, pause, system
+from scripts.lib import choices, images, jobs, lineage, loras, pause, remote, system
 
 ASSETS_FOLDER = (Path(__file__).parent.parent.parent / "assets").resolve()
 # not every Python registers these, and browsers want the right type for fonts
@@ -220,6 +220,35 @@ class LobeApi:
             want = bool(body.get("paused", not pause.is_paused())) if isinstance(body, dict) else not pause.is_paused()
             ok = pause.pause() if want else (pause.resume() or True)
             return {**pause.status(), "ok": bool(ok)}
+
+        # ----------------------------------------- use from other machines
+        # `remote.is_local`: only this PC's own browser may see or change it
+
+        @app.get("/lobe/remote")
+        def lobe_remote(request: Request):
+            return remote.state(remote.is_local(request))
+
+        @app.post("/lobe/remote")
+        async def lobe_remote_change(request: Request):
+            if not remote.is_local(request):
+                return JSONResponse({"error": "Only from the PC that runs the WebUI."}, 403)
+            try:
+                return await remote.change(await request.json())
+            except ValueError as e:
+                return JSONResponse({"error": str(e)}, 400)
+
+        @app.post("/lobe/remote/pair")
+        def lobe_remote_pair(request: Request):
+            if not remote.is_local(request):
+                return JSONResponse({"error": "Only from the PC that runs the WebUI."}, 403)
+            return remote.pair()
+
+        @app.delete("/lobe/remote/devices")
+        def lobe_remote_forget(request: Request, id: str = ""):
+            if not remote.is_local(request):
+                return JSONResponse({"error": "Only from the PC that runs the WebUI."}, 403)
+            remote.forget(id or None)
+            return remote.state()
 
         @app.get("/lobe/system")
         def lobe_system():

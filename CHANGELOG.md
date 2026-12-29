@@ -6,6 +6,7 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 
 | Version | What it brought |
 | :-- | :-- |
+| [v1.15](#ltr-v115--from-your-phone) | Use the WebUI from a phone or another PC, with a password and a QR code; every layout fitted to phones and tablets, upright and on their side; Canvas repaired, Portrait redone |
 | [v1.14](#ltr-v114--react-19-advice-and-lineage) | React 19; settings that are not at their defaults, advice for the loaded model, image lineage; four moving backgrounds |
 | [v1.13.3](#ltr-v1133--prompt-box) | The prompt box keeps the height you drag, in every layout, and its coloured text sits exactly where you type |
 | [v1.13.2](#ltr-v1132--the-lab-reads-from-the-server) | A/B, timelapse and the queue take images, settings, previews and errors from the WebUI's server instead of the page |
@@ -26,6 +27,28 @@ Lobe Theme Redux (LTR) is a continuation of [Lobe Theme](https://github.com/lobe
 | [v1.1](#ltr-v11--aspect-ratios-and-image-buttons) | Aspect ratios and suggested settings, image buttons under Generate |
 | [v1.0](#ltr-v10--redux-begins) | Forge, Neo and reForge; tab bar, command palette, history, presets, LoRA tools, offline assets |
 | [Lobe Theme](#lobe-theme-original) | The original changelog, up to 3.5.4 |
+
+### LTR v1.15 · From your phone
+
+Restart the WebUI after this update: the remote address is opened by the server.
+
+#### ✨ Features
+
+- **Use from another device** (Theme Settings → Remote). A second address with a password, for a phone or another PC. Scan the QR code with the phone's camera and it signs in by itself. Off by default; no `--share`, no `--listen`, no tunnel program, no restart to turn it on or off.
+  - At home: the device has to be on the same network. That traffic is plain HTTP unless the WebUI runs with `--tls-keyfile` and `--tls-certfile`, so do not use it on public Wi-Fi.
+  - From outside: with [Tailscale](https://tailscale.com/download) on both devices its address shows up next to the home one, and Tailscale encrypts it. Only private networks and Tailscale get an answer.
+  - Wrong passwords are slowed down, signed-in devices are listed and can be signed out, and only the PC itself can change these settings. Installing extensions is off while it is on, as with `--listen`.
+  - Windows asks once whether Python may use the network: allow it for private networks.
+- **Phones and tablets.** Up to 1000 px wide, and on phones held sideways, a bar at the bottom has Generate (with progress, and stop), the model, LoRA, the prompt and the result. The sidebars open as sheets, and the footer's links are left out. The bar can be turned off in Theme Settings → Tools.
+- **Tablets and phones on their side, in every layout.** Studio, Studio mirrored, Workbench and Canvas keep their columns on a tablet held upright instead of falling back to the plain page; Canvas starts with its drawer folded there. On a tablet on its side, and in windows under about 1280 to 1500 px, both sidebars start folded, and on a touch screen a handle at the edge opens them over the page instead of squeezing it. On a phone on its side every layout shows the prompt or the parameters on one half and the image, always in view, on the other.
+- **Finished while you were away.** If the phone sleeps or loses the network during a job, the images are fetched from the PC when the page is back.
+- **Portrait, redone.** One column in the middle, no wider than an image needs, instead of blocks stretched over the whole window. The result is on top, the prompt and the negative prompt side by side under it, then Generate with its tools, all on the first screen whatever its height; the generation info and the parameters come below. Drag the edge of either prompt to size both. On a screen that stands upright the sidebars start folded.
+
+#### 🐛 Fixes
+
+- Canvas: the VRAM guess, A/B, Lineage, Timelapse and Queue were pushed out of view; they now have a line of their own over the prompt. One wide edge sizes the whole prompt bar, the prompt gets twice the room of the negative prompt, and the token counters no longer cover its first line.
+- Canvas and the Studio layouts were cut off at the bottom on reForge, by the height of its preset bar.
+- The start-up screen still said v1.13.1. A test now compares its number with this file.
 
 ### LTR v1.14 · React 19, advice and lineage
 

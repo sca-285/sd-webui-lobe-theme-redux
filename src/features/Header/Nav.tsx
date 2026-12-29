@@ -1,8 +1,8 @@
 import { Burger, TabsNav } from '@lobehub/ui';
-import { useResponsive } from 'antd-style';
 import { memo, useMemo, useState } from 'react';
 import { Flexbox } from 'react-layout-kit';
 
+import { useCompact } from '@/hooks/useCompact';
 import { selectors, useAppStore } from '@/store';
 
 import TabLauncher from './TabLauncher';
@@ -16,7 +16,7 @@ import { useNavPins } from './useNavPins';
  */
 const Nav = memo(() => {
   const currentTab = useAppStore(selectors.currentTab);
-  const { mobile } = useResponsive();
+  const mobile = useCompact();
   const { list, onChange } = useNavBar();
   const { pins, toggle, reset } = useNavPins();
   const [opened, setOpened] = useState(false);

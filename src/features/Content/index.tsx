@@ -1,7 +1,7 @@
-import { useResponsive } from 'antd-style';
 import isEqual from 'fast-deep-equal';
 import { memo, useRef } from 'react';
 
+import { useCompact } from '@/hooks/useCompact';
 import { useInject } from '@/hooks/useInject';
 import { selectors, useAppStore } from '@/store';
 import { type DivProps } from '@/types';
@@ -12,7 +12,7 @@ import { useStyles } from './style';
 
 const Content = memo<DivProps>(({ className, ...props }) => {
   const mainReference = useRef<HTMLDivElement>(null);
-  const { mobile } = useResponsive();
+  const mobile = useCompact();
   const setting = useAppStore(selectors.currentSetting, isEqual);
   // the Studio layouts have their own arrangement of the same blocks
   const splitPreview = setting.layoutSplitPreview && setting.layoutPreset === 'classic';

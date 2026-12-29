@@ -12,6 +12,7 @@ export enum SettingsTabs {
   Appearance = 'appearance',
   Effects = 'effects',
   Layout = 'layout',
+  Remote = 'remote',
   Sidebar = 'sidebar',
   Splash = 'splash',
   Tools = 'tools',

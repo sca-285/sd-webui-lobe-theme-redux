@@ -39,6 +39,7 @@ const SettingForm = memo(() => {
         ['enableTabProgress', 'tabProgress'],
         ['pauseButton', 'pauseButton'],
         ['enableImageInfo', 'imageInfo'],
+        ['mobileBar', 'mobileBar'],
         ['localAssets', 'localAssets'],
       ].map(([name, key]) => ({
         children: <Switch />,

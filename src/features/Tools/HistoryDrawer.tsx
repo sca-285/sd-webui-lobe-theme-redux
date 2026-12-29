@@ -1,6 +1,6 @@
 import { ActionIcon } from '@lobehub/ui';
 import { App, Button, Checkbox, Drawer, Empty, Image, Input, Modal, Segmented, Spin, Tag, Tooltip } from 'antd';
-import { createStyles, useResponsive } from 'antd-style';
+import { createStyles } from 'antd-style';
 import { BookmarkPlus, Copy, GitCompare, Trash2 } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,7 @@ import {
   setSeed,
 } from '@/scripts/webui';
 
+import { useCompact } from '@/hooks/useCompact';
 import { type HistoryEntry, historyApi } from './api';
 import { bus } from './bus';
 import { createPreset, loadPresets, parametersFromInfotext } from './presets';
@@ -393,7 +394,7 @@ const HistoryDrawer = memo<{ onClose: () => void; open: boolean }>(({ open, onCl
   const { t } = useTranslation();
   const { styles } = useStyles();
   const { modal } = App.useApp();
-  const { mobile } = useResponsive();
+  const mobile = useCompact();
   const [items, setItems] = useState<HistoryEntry[]>([]);
   const [total, setTotal] = useState(0);
   const [query, setQuery] = useState('');

@@ -56,13 +56,24 @@ def init_lobe(_: Any, app: FastAPI, **kwargs):
     api.create_api_route(app)
 
     # Pause / continue: the state hook goes in now, so a pause takes at the next step
-    from scripts.lib import jobs, lineage, pause
+    from scripts.lib import jobs, lineage, pause, remote
     pause.install()
     # what each job made, for the Lab
     jobs.install()
     # what each image was made from; the setting is read at each job, a missing one means on
     lineage.install(lambda: (config.config or {}).get("labLineage", True) is not False)
+    # the door for other machines and phones, if it was left open
+    remote.install(app)
 
 
 
 script_callbacks.on_app_started(init_lobe)
+
+
+def close_remote():
+    from scripts.lib import remote
+    remote.stop()
+
+
+# "Reload UI": the event loop the door runs in is about to end
+script_callbacks.on_script_unloaded(close_remote)

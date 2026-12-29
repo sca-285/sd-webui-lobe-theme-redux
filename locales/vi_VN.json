@@ -208,7 +208,8 @@
       "tools": "Công cụ",
       "splash": "Khởi động",
       "alerts": "Thông báo",
-      "effects": "Hiệu ứng"
+      "effects": "Hiệu ứng",
+      "remote": "Từ xa"
     },
     "commandPalette": {
       "title": "Bảng lệnh",
@@ -344,11 +345,11 @@
       },
       "canvas": {
         "title": "Canvas",
-        "desc": "Ảnh kết quả chiếm giữa màn hình; prompt là thanh soạn ở đáy với Generate bên cạnh, tham số nằm trong ngăn bên trái gập lại được"
+        "desc": "Ảnh chiếm phần giữa; prompt là thanh dưới đáy, bên cạnh là nút tạo ảnh, phía trên là các công cụ Lab. Kéo cạnh trên để đổi kích thước. Thông số là ngăn kéo bên trái, gập lại được"
       },
       "portrait": {
         "title": "Portrait",
-        "desc": "Một cột cho màn hình dọc hoặc nửa cửa sổ: prompt và Generate ở trên, ảnh kết quả ở giữa, tham số ở dưới"
+        "desc": "Một cột ở giữa cửa sổ: ảnh kết quả ở trên, hai ô prompt song song ngay dưới, rồi tới nút tạo ảnh, tất cả trong màn hình đầu; thông số ở bên dưới. Dành cho màn hình dựng dọc hoặc cửa sổ hẹp"
       }
     },
     "palette": {
@@ -703,6 +704,10 @@
         "title": "Gia phả ảnh",
         "desc": "Mỗi ảnh được tạo từ ảnh nào (img2img, inpaint, hires fix, Extras), vẽ thành cây kèm những gì đã đổi ở từng bước. Chỉ lưu ảnh thu nhỏ và thông số trong lobe_data, không sao chép ảnh"
       }
+    },
+    "mobileBar": {
+      "title": "Thanh điện thoại",
+      "desc": "Trên điện thoại, thanh dưới đáy với nút tạo ảnh, model, LoRA, prompt và kết quả"
     }
   },
   "share": "Chia sẻ",
@@ -1121,5 +1126,55 @@
       "clearConfirm": "Xóa toàn bộ gia phả?",
       "clearHint": "Ảnh trên ổ đĩa vẫn được giữ."
     }
+  },
+  "mobile": {
+    "bar": "Thanh điện thoại",
+    "model": "Model",
+    "networks": "LoRA",
+    "prompt": "Prompt",
+    "result": "Kết quả",
+    "generate": "Tạo ảnh",
+    "stop": "Dừng",
+    "missed": {
+      "title": "Đã xong lúc bạn rời đi",
+      "desc": "Kết nối bị ngắt trong lúc tạo nên trang không nhận được ảnh. Ảnh vẫn được lưu trên PC như bình thường."
+    }
+  },
+  "remote": {
+    "title": "Dùng từ thiết bị khác",
+    "desc": "Mở WebUI này trên điện thoại hoặc PC khác. Không có gì đi qua máy chủ của ai, và không cần --share hay --listen.",
+    "enable": "Cho phép thiết bị khác",
+    "enableDesc": "Mở thêm một địa chỉ có mật khẩu. PC này vẫn dùng WebUI như trước. Khi bật, việc cài extension bị khóa, giống như với --listen.",
+    "password": "Mật khẩu",
+    "passwordDesc": "Ít nhất 8 ký tự. Đổi mật khẩu sẽ đăng xuất mọi thiết bị.",
+    "passwordSet": "Đã đặt. Gõ mật khẩu mới để đổi",
+    "passwordNew": "Chọn mật khẩu",
+    "generate": "Gợi ý",
+    "save": "Lưu",
+    "port": "Cổng",
+    "portDesc": "Chỉ đổi khi có chương trình khác đang dùng cổng này.",
+    "home": "Mạng trong nhà",
+    "tailscale": "Tailscale",
+    "scan": "Quét bằng camera điện thoại, máy tự đăng nhập. Mỗi mã dùng một lần, trong năm phút.",
+    "copy": "Chép địa chỉ",
+    "copied": "Đã chép",
+    "homeHint": "Thiết bị phải ở cùng mạng. Trên Wi-Fi thường, dữ liệu không được mã hóa: chỉ dùng ở nhà, đừng dùng trên Wi-Fi công cộng.",
+    "tailscaleHint": "Dùng được từ bất cứ đâu và được Tailscale mã hóa. Điện thoại cần app Tailscale, đăng nhập cùng tài khoản.",
+    "firewall": "Nếu điện thoại không mở được trang: Windows sẽ hỏi một lần có cho Python dùng mạng không, hãy cho phép với mạng riêng. Nếu trước đây đã từ chối, cho phép python.exe trong Windows Security → Firewall → Allow an app.",
+    "away": "Từ bên ngoài nhà",
+    "awayDesc": "Cài Tailscale trên PC này và trên điện thoại, đăng nhập cùng một tài khoản ở cả hai. Địa chỉ của nó sẽ hiện ở đây. Miễn phí cho cá nhân, và chỉ thiết bị của bạn vào được PC.",
+    "getTailscale": "Tải Tailscale",
+    "devices": "Thiết bị đã đăng nhập",
+    "noDevices": "Chưa có thiết bị nào đăng nhập.",
+    "signOut": "Đăng xuất",
+    "signOutAll": "Đăng xuất tất cả",
+    "noAddress": "PC này hiện không có địa chỉ mạng. Kiểm tra Wi-Fi hoặc dây mạng.",
+    "listen": "WebUI được khởi động với --listen hoặc --share mà không có mật khẩu riêng: địa chỉ đầu tiên vẫn mở cho bất kỳ ai tới được. Bỏ tùy chọn đó nếu bạn dùng cách này.",
+    "restart": "Khởi động lại WebUI (không chỉ trang) để dùng.",
+    "elsewhere": "Chỉ đổi được trên PC đang chạy WebUI, mở bằng 127.0.0.1 hoặc localhost.",
+    "here": "Bạn đang dùng WebUI từ thiết bị khác.",
+    "signOutHere": "Đăng xuất thiết bị này",
+    "open": "Đang mở",
+    "closed": "Đang đóng"
   }
 }

@@ -3,6 +3,7 @@ import isEqual from 'fast-deep-equal';
 import { memo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCompact } from '@/hooks/useCompact';
 import { useInject } from '@/hooks/useInject';
 import { selectors, useAppStore } from '@/store';
 import { type DivProps } from '@/types';
@@ -15,6 +16,7 @@ const Footer = memo<DivProps>(({ className, ...props }) => {
   const setting = useAppStore(selectors.currentSetting, isEqual);
   const { cx, styles } = useStyles();
   const { t } = useTranslation();
+  const compact = useCompact();
   const footerReference = useRef<HTMLDivElement>(null);
 
   useInject(footerReference, '#footer', {
@@ -35,7 +37,7 @@ const Footer = memo<DivProps>(({ className, ...props }) => {
       <F
         bottom={<div ref={footerReference} />}
         columns={
-          setting.layoutHideFooter ?
+          setting.layoutHideFooter || compact ?
             [] :
             [
                 {

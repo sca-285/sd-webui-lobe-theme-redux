@@ -1,14 +1,14 @@
 import { Button, Popconfirm } from 'antd';
-import { useResponsive } from 'antd-style';
 import { memo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flexbox } from 'react-layout-kit';
 
+import { useCompact } from '@/hooks/useCompact';
 import { DEFAULT_SETTING, useAppStore } from '@/store';
 
 const Footer = memo(() => {
   const { t } = useTranslation();
-  const { mobile } = useResponsive();
+  const mobile = useCompact();
   const onSetSetting = useAppStore((st) => st.onSetSetting);
 
   const onReset = useCallback(() => {

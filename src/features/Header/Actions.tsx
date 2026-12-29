@@ -1,12 +1,12 @@
 import { ActionIcon } from '@lobehub/ui';
 import { Space } from 'antd';
-import { useResponsive } from 'antd-style';
 import { Command, Github, History, LayoutGrid, LucideIcon, Moon, Settings, Sun } from 'lucide-react';
 import qs from 'query-string';
 import isEqual from 'fast-deep-equal';
 import { Suspense, lazy, memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCompact } from '@/hooks/useCompact';
 import { Giscus } from '@/components';
 import { bus } from '@/features/Tools/bus';
 import { selectors, useAppStore } from '@/store';
@@ -33,7 +33,7 @@ const Actions = memo<ActionsProps>(({ vertical }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const themeMode = useAppStore(selectors.themeMode);
   const onSetThemeMode = useAppStore((st) => st.onSetThemeMode);
-  const { mobile } = useResponsive();
+  const mobile = useCompact();
   const { t } = useTranslation();
   const setting = useAppStore(selectors.currentSetting, isEqual);
 

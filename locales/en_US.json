@@ -208,7 +208,8 @@
       "tools": "Tools",
       "splash": "Splash",
       "alerts": "Alerts",
-      "effects": "Effects"
+      "effects": "Effects",
+      "remote": "Remote"
     },
     "commandPalette": {
       "title": "Command palette",
@@ -344,11 +345,11 @@
       },
       "canvas": {
         "title": "Canvas",
-        "desc": "The result fills the middle; the prompt is a bar along the bottom with Generate beside it, the parameters a drawer on the left that folds away"
+        "desc": "The result fills the middle; the prompt is a bar along the bottom with Generate beside it and the Lab's tools above. Drag its upper edge to size it. The parameters are a drawer on the left that folds away"
       },
       "portrait": {
         "title": "Portrait",
-        "desc": "One column for a screen on its side or half a window: prompt and Generate on top, the result under them, the parameters below"
+        "desc": "One column in the middle of the window: the result, both prompts side by side under it, then Generate, all on the first screen; the parameters come below. Made for a screen on its side or a narrow window"
       }
     },
     "palette": {
@@ -703,6 +704,10 @@
         "title": "Image lineage",
         "desc": "Which image each result was made from (img2img, inpaint, hires fix, Extras), as a tree with what changed at each step. Keeps thumbnails and settings in lobe_data, never copies of images"
       }
+    },
+    "mobileBar": {
+      "title": "Phone bar",
+      "desc": "On phones, a bar at the bottom with Generate, the model, LoRA, the prompt and the result"
     }
   },
   "share": "Share",
@@ -1121,5 +1126,55 @@
       "clearConfirm": "Forget the whole lineage?",
       "clearHint": "The images on disk are kept."
     }
+  },
+  "mobile": {
+    "bar": "Phone bar",
+    "model": "Model",
+    "networks": "LoRA",
+    "prompt": "Prompt",
+    "result": "Result",
+    "generate": "Generate",
+    "stop": "Stop",
+    "missed": {
+      "title": "Finished while you were away",
+      "desc": "The connection dropped while these were made, so the page did not get them. They are saved on the PC as usual."
+    }
+  },
+  "remote": {
+    "title": "Use from another device",
+    "desc": "Open this WebUI on a phone or another PC. Nothing is sent through anyone's server, and the WebUI needs no --share or --listen.",
+    "enable": "Allow other devices",
+    "enableDesc": "Opens a second address with a password. This PC keeps using the WebUI as before. Installing extensions is off while this is on, as with --listen.",
+    "password": "Password",
+    "passwordDesc": "At least 8 characters. Changing it signs every device out.",
+    "passwordSet": "Set. Type a new one to change it",
+    "passwordNew": "Choose a password",
+    "generate": "Suggest",
+    "save": "Save",
+    "port": "Port",
+    "portDesc": "Change it only if another program uses this one.",
+    "home": "Home network",
+    "tailscale": "Tailscale",
+    "scan": "Scan with the phone's camera: it signs in by itself. Each code works once, for five minutes.",
+    "copy": "Copy address",
+    "copied": "Copied",
+    "homeHint": "The device has to be on the same network. On plain Wi-Fi the traffic is not encrypted: use this at home, not on public Wi-Fi.",
+    "tailscaleHint": "Works from anywhere, and is encrypted by Tailscale. The phone needs the Tailscale app, signed in to the same account.",
+    "firewall": "If the page does not open on the phone: Windows asks once whether Python may use the network. Allow it for private networks. If you said no before, allow python.exe in Windows Security → Firewall → Allow an app.",
+    "away": "From outside the house",
+    "awayDesc": "Install Tailscale on this PC and on the phone, and sign in to the same account on both. Its address then shows up here. Free for personal use, and only your own devices can reach the PC.",
+    "getTailscale": "Get Tailscale",
+    "devices": "Signed-in devices",
+    "noDevices": "No device has signed in yet.",
+    "signOut": "Sign out",
+    "signOutAll": "Sign out all",
+    "noAddress": "This PC has no network address right now. Check its Wi-Fi or cable.",
+    "listen": "The WebUI was started with --listen or --share and has no password of its own: its first address stays open to everyone who can reach it. Remove that option if you use this instead.",
+    "restart": "Restart the WebUI (not only the page) to use this.",
+    "elsewhere": "This can only be changed on the PC that runs the WebUI, opened as 127.0.0.1 or localhost.",
+    "here": "You are using the WebUI from another device.",
+    "signOutHere": "Sign out of this device",
+    "open": "Open",
+    "closed": "Closed"
   }
 }

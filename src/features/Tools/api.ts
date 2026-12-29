@@ -142,3 +142,41 @@ export const getModel = () =>
   json<{ arch: Arch; checkpoint: string }>('/lobe/model').catch(() => ({ arch: 'unknown' as Arch, checkpoint: '' }));
 export const getChoices = () =>
   json<Choices>('/lobe/choices').catch(() => ({ checkpoints: [], samplers: [], schedulers: [] }) as Choices);
+
+/** Use from other machines (scripts/lib/remote.py). */
+export interface RemoteState {
+  addresses: { ip: string; kind: 'lan' | 'tailscale'; name: string; url: string }[];
+  devices: { address: string; device: string; id: string; seen: number }[];
+  enabled: boolean;
+  error: string;
+  hasPassword: boolean;
+  /** only the browser of the PC that runs the WebUI may change it */
+  manageable: boolean;
+  openWithoutPassword: boolean;
+  port: number;
+  /** this page itself came through the door */
+  remote: boolean;
+  running: boolean;
+  windows: boolean;
+}
+
+const remoteCall = async<T,>(url: string, method: string, body?: unknown): Promise<T> => {
+  const response = await fetch(url, {
+    body: body === undefined ? undefined : JSON.stringify(body),
+    // a page of another site cannot send this header, so it cannot open the door
+    headers: { 'Content-Type': 'application/json', 'X-Lobe': '1' },
+    method,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `${url}: ${response.status}`);
+  return data;
+};
+
+export const remoteApi = {
+  change: (change: { enabled?: boolean; password?: string; port?: number }) =>
+    remoteCall<RemoteState>('/lobe/remote', 'POST', change),
+  forget: (id = '') => remoteCall<RemoteState>(`/lobe/remote/devices?id=${encodeURIComponent(id)}`, 'DELETE'),
+  get: () => remoteCall<RemoteState>('/lobe/remote', 'GET'),
+  pair: () => remoteCall<{ code: string; seconds: number }>('/lobe/remote/pair', 'POST', {}),
+  signOut: () => remoteCall('/lobe-remote/logout', 'POST', {}),
+};

@@ -15,6 +15,7 @@ import { Suspense, lazy, memo, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
+import { COLUMNS_WIDTH } from '@/hooks/useCompact';
 import { bus } from '@/features/Tools/bus';
 import { playSound } from '@/features/Tools/sound';
 import { $, type GenTab } from '@/scripts/webui';
@@ -38,8 +39,20 @@ const CSS = `
 .lobe-oom-danger { box-shadow: 0 0 0 2px var(--lobe-oom, #ff4d4f) inset !important; }
 ${CHANGED_CSS}`;
 
+const WIDE = `(min-width: ${COLUMNS_WIDTH}px)`;
+const hasOwnLine = () => {
+  const { classList } = document.documentElement;
+  return classList.contains('lobe-portrait') || (classList.contains('lobe-canvas') && matchMedia(WIDE).matches);
+};
+
 /** Where the row goes: after the image buttons when they sit under Generate, else after the Generate box. */
 const place = (tab: GenTab, host: HTMLElement) => {
+  // Canvas and Portrait give it a line of its own, across the whole width
+  const own = $(`#tab_${tab} .lobe-studio-switch`);
+  if (own && hasOwnLine()) {
+    if (own.nextElementSibling !== host) own.after(host);
+    return true;
+  }
   const buttons = $(`#image_buttons_${tab}`);
   const anchor = buttons?.classList.contains('lobe-image-buttons-top') ? buttons : $(`#${tab}_generate_box`);
   if (!anchor) return false;
@@ -84,8 +97,14 @@ const Lab = memo<{ flags: LabFlags }>(({ flags }) => {
       for (const tab of TABS) place(tab, made[tab]!);
       if (++count > 60) window.clearInterval(timer);
     }, 1000);
-    for (const tab of TABS) place(tab, made[tab]!);
+    const placeAll = () => {
+      for (const tab of TABS) place(tab, made[tab]!);
+    };
+    placeAll();
+    const wide = matchMedia(WIDE);
+    wide.addEventListener('change', placeAll);
     return () => {
+      wide.removeEventListener('change', placeAll);
       window.clearInterval(timer);
       style.remove();
       for (const host of Object.values(made)) host?.remove();

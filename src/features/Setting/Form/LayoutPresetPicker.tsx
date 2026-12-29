@@ -112,29 +112,33 @@ const Thumb = memo<{ preset: Preset }>(({ preset }) => {
     );
   }
   if (preset === 'canvas') {
-    // the rail, the parameters drawer, the result large, the composer bar with Generate along the bottom
+    // the rail, the parameters drawer, the result large, the Lab's line, then prompt, negative prompt and Generate
     return (
       <svg className={styles.svg} viewBox="0 0 152 96">
         <rect fill={bg} height="96" width="152" />
         <rect fill={block} height="88" rx="2" width="10" x="4" y="4" />
         <rect fill={block} height="88" rx="2" width="26" x="18" y="4" />
-        <rect fill={result} height="64" rx="2" width="72" x="48" y="4" />
-        <rect fill={strong} height="20" opacity="0.8" rx="4" width="52" x="48" y="72" />
-        <rect fill={strong} height="20" rx="4" width="16" x="104" y="72" />
+        <rect fill={result} height="54" rx="2" width="72" x="48" y="4" />
+        <rect fill={block} height="4" rx="2" width="40" x="48" y="62" />
+        <rect fill={strong} height="22" opacity="0.8" rx="2" width="34" x="48" y="70" />
+        <rect fill={strong} height="22" opacity="0.4" rx="2" width="17" x="85" y="70" />
+        <rect fill={strong} height="8" rx="2" width="15" x="105" y="70" />
         <rect fill={soft} height="88" rx="2" width="24" x="124" y="4" />
       </svg>
     );
   }
   if (preset === 'portrait') {
-    // one column: prompt and Generate, the result, the parameters
+    // one centred column: the result, both prompts, Generate and its tools, the parameters
     return (
       <svg className={styles.svg} viewBox="0 0 152 96">
         <rect fill={bg} height="96" width="152" />
         <rect fill={block} height="88" rx="2" width="10" x="4" y="4" />
-        <rect fill={strong} height="14" opacity="0.8" rx="2" width="72" x="40" y="4" />
-        <rect fill={strong} height="6" rx="2" width="72" x="40" y="21" />
-        <rect fill={result} height="44" rx="2" width="72" x="40" y="30" />
-        <rect fill={block} height="16" rx="2" width="72" x="40" y="77" />
+        <rect fill={result} height="46" rx="2" width="56" x="52" y="4" />
+        <rect fill={strong} height="14" opacity="0.8" rx="2" width="26.5" x="52" y="53" />
+        <rect fill={strong} height="14" opacity="0.4" rx="2" width="26.5" x="81.5" y="53" />
+        <rect fill={strong} height="6" rx="2" width="22" x="52" y="70" />
+        <rect fill={block} height="6" rx="2" width="31" x="77" y="70" />
+        <rect fill={block} height="13" rx="2" width="56" x="52" y="79" />
       </svg>
     );
   }
